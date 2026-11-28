@@ -27,6 +27,17 @@ from llama_index.core.llms import ChatMessage
 from src.config import CONFIG_MODELOS, construir_llm
 from src.prompts import prompt_diagnostico, prompt_politicas, prompt_sistema
 from src.memory import obtener_contexto_sesion
+from src.observabilidad import (
+    ContextoObservabilidad,
+    EtapasEvento,
+    EventoObservabilidad,
+    LlmEvento,
+    RagEvento,
+    cerrar_medicion_recursos,
+    crear_evento,
+    iniciar_medicion_recursos,
+    persistir_evento,
+)
 from src.planner import PlanAccion, planificar_accion
 from src.retrieval import FragmentoRecuperado, formatear_contexto, obtener_recuperador
 from src.tracking import HechosEnvio, consultar_envio, detectar_codigo, formatear_hechos
@@ -67,8 +78,14 @@ class ResultadoAgente:
     proveedor: str = CONFIG_MODELOS.proveedor_llm
     latencia_recuperacion_s: float = 0.0
     latencia_llm_s: float = 0.0
+    latencia_tracking_s: float = 0.0
+    latencia_rag_s: float = 0.0
+    latencia_planner_s: float = 0.0
+    latencia_total_s: float = 0.0
+    reintentos_llm: int = 0
     error: str | None = None
     plan: PlanAccion | None = None
+    evento: EventoObservabilidad | None = None
 
 
 def construir_consultas_dirigidas(hechos: HechosEnvio) -> dict[str, str]:
@@ -155,21 +172,26 @@ def _recuperar_por_aspectos(consultas: dict[str, str]) -> list[FragmentoRecupera
     return seleccion
 
 
-def _llamar_llm(prompt_usuario: str) -> str:
-    """Llama al LLM con reintento ante limites de cuota de la capa gratuita."""
+def _llamar_llm(prompt_usuario: str) -> tuple[str, int]:
+    """Llama al LLM con reintento ante limites de cuota de la capa gratuita.
+
+    Devuelve el texto y la cantidad de reintentos efectivamente usados.
+    """
     mensajes = [
         ChatMessage(role="system", content=prompt_sistema()),
         ChatMessage(role="user", content=prompt_usuario),
     ]
     llm = construir_llm()
+    reintentos = 0
     for intento in range(REINTENTOS_LLM + 1):
         try:
             texto = llm.chat(mensajes).message.content.strip()
-            return PATRON_CITA_ANCHA.sub(r"[\1]", texto)
+            return PATRON_CITA_ANCHA.sub(r"[\1]", texto), reintentos
         except Exception as error:  # noqa: BLE001 - se reintenta solo por cuota
             limite_cuota = "429" in str(error) or "rate" in str(error).lower()
             if not limite_cuota or intento == REINTENTOS_LLM:
                 raise
+            reintentos += 1
             time.sleep(ESPERA_REINTENTO_S)
     raise RuntimeError("No se obtuvo respuesta del LLM")
 
@@ -198,7 +220,57 @@ def _anexar_contexto_sesion(prompt: str, turnos: list[dict]) -> str:
     return prompt + "\n\n" + "\n".join(lineas)
 
 
-def responder(consulta: str, session_id: str | None = None) -> ResultadoAgente:
+def _registrar_evento(
+    resultado: ResultadoAgente,
+    *,
+    contexto_obs: ContextoObservabilidad | None,
+    codigo: str | None,
+    etapas: EtapasEvento,
+    recursos,
+    llm: LlmEvento,
+) -> None:
+    """Cierra la medicion de recursos, arma el evento y lo persiste si corresponde.
+
+    Cuando el origen es `evaluar`, el evento se deja en memoria para anexar
+    verificaciones y persistirlo una sola vez desde la bateria de escenarios.
+    """
+    cerrar_medicion_recursos(recursos)
+    etapas.total_s = round(
+        etapas.tracking_s + etapas.rag_s + etapas.planner_s + etapas.llm_s,
+        3,
+    )
+    resultado.latencia_tracking_s = etapas.tracking_s
+    resultado.latencia_rag_s = etapas.rag_s
+    resultado.latencia_planner_s = etapas.planner_s
+    resultado.latencia_recuperacion_s = round(etapas.tracking_s + etapas.rag_s, 2)
+    resultado.latencia_llm_s = etapas.llm_s
+    resultado.latencia_total_s = etapas.total_s
+    resultado.reintentos_llm = llm.reintentos
+    resultado.evento = crear_evento(
+        consulta=resultado.consulta,
+        tipo=resultado.tipo,
+        contexto=contexto_obs,
+        codigo_envio=codigo,
+        error=resultado.error,
+        etapas=etapas,
+        recursos=recursos,
+        rag=RagEvento(
+            n_consultas=len(resultado.consultas_rag),
+            n_fragmentos=len(resultado.fragmentos),
+            aspectos=list(resultado.consultas_rag.keys()),
+        ),
+        llm=llm,
+    )
+    origen = (contexto_obs.origen if contexto_obs else "agente")
+    if origen != "evaluar":
+        persistir_evento(resultado.evento)
+
+
+def responder(
+    consulta: str,
+    session_id: str | None = None,
+    observabilidad: ContextoObservabilidad | None = None,
+) -> ResultadoAgente:
     """Punto de entrada del agente."""
     consulta = (consulta or "").strip()
     codigo = detectar_codigo(consulta)
@@ -221,10 +293,14 @@ def responder(consulta: str, session_id: str | None = None) -> ResultadoAgente:
     if codigo and codigo not in consulta_prompt:
         consulta_prompt += f"\n\nEl envío al que se refiere el seguimiento es {codigo}."
     resultado = ResultadoAgente(consulta=consulta, tipo="politicas")
+    etapas = EtapasEvento()
+    recursos = iniciar_medicion_recursos()
+    llm_meta = LlmEvento(llamado=False, reintentos=0)
 
-    inicio = time.perf_counter()
     if codigo:
+        inicio_tracking = time.perf_counter()
         hechos = consultar_envio(codigo)
+        etapas.tracking_s = round(time.perf_counter() - inicio_tracking, 3)
         resultado.hechos = hechos
         if not hechos.encontrado:
             resultado.tipo = "envio_no_encontrado"
@@ -233,25 +309,37 @@ def responder(consulta: str, session_id: str | None = None) -> ResultadoAgente:
                 "Verifica el codigo con el cliente o el retailer antes de continuar. "
                 "No se genero diagnostico para evitar una respuesta sin respaldo en datos."
             )
+            _registrar_evento(
+                resultado,
+                contexto_obs=observabilidad,
+                codigo=codigo,
+                etapas=etapas,
+                recursos=recursos,
+                llm=llm_meta,
+            )
             return resultado
 
         resultado.tipo = "diagnostico"
         resultado.consultas_rag = construir_consultas_dirigidas(hechos)
+        inicio_rag = time.perf_counter()
         resultado.fragmentos = _recuperar_por_aspectos(resultado.consultas_rag)
+        etapas.rag_s = round(time.perf_counter() - inicio_rag, 3)
         resultado.prompt_usuario = prompt_diagnostico(
             consulta_prompt, formatear_hechos(hechos), formatear_contexto(resultado.fragmentos)
         )
     else:
         resultado.consultas_rag = {"consulta": consulta}
+        inicio_rag = time.perf_counter()
         resultado.fragmentos = obtener_recuperador().recuperar(consulta)
+        etapas.rag_s = round(time.perf_counter() - inicio_rag, 3)
         for fragmento in resultado.fragmentos:
             fragmento.aspecto = "consulta"
         resultado.prompt_usuario = prompt_politicas(
             consulta_prompt, formatear_contexto(resultado.fragmentos)
         )
-    resultado.latencia_recuperacion_s = round(time.perf_counter() - inicio, 2)
 
     if resultado.hechos and resultado.hechos.encontrado:
+        inicio_planner = time.perf_counter()
         resultado.plan = planificar_accion(
             resultado.hechos,
             referencias_recuperadas=[
@@ -259,6 +347,7 @@ def responder(consulta: str, session_id: str | None = None) -> ResultadoAgente:
                 for numero, fragmento in enumerate(resultado.fragmentos, start=1)
             ],
         )
+        etapas.planner_s = round(time.perf_counter() - inicio_planner, 3)
         plan = resultado.plan
         resultado.prompt_usuario += (
             "\n\nPLAN OPERATIVO DETERMINISTA (no lo reemplaces ni afirmes que ya se ejecutó):\n"
@@ -276,7 +365,8 @@ def responder(consulta: str, session_id: str | None = None) -> ResultadoAgente:
 
     inicio_llm = time.perf_counter()
     try:
-        resultado.respuesta = _llamar_llm(resultado.prompt_usuario)
+        resultado.respuesta, resultado.reintentos_llm = _llamar_llm(resultado.prompt_usuario)
+        llm_meta = LlmEvento(llamado=True, reintentos=resultado.reintentos_llm)
     except Exception as error:  # noqa: BLE001 - se informa al usuario sin romper la UI
         resultado.tipo = "error"
         resultado.error = f"{type(error).__name__}: {error}"
@@ -284,7 +374,16 @@ def responder(consulta: str, session_id: str | None = None) -> ResultadoAgente:
             "No fue posible generar la respuesta con el modelo de lenguaje. "
             f"Detalle tecnico: {resultado.error}"
         )
-    resultado.latencia_llm_s = round(time.perf_counter() - inicio_llm, 2)
+        llm_meta = LlmEvento(llamado=True, reintentos=resultado.reintentos_llm)
+    etapas.llm_s = round(time.perf_counter() - inicio_llm, 3)
+    _registrar_evento(
+        resultado,
+        contexto_obs=observabilidad,
+        codigo=codigo,
+        etapas=etapas,
+        recursos=recursos,
+        llm=llm_meta,
+    )
     return resultado
 
 

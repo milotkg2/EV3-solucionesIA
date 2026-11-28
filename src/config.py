@@ -21,6 +21,7 @@ DIR_DATOS = RAIZ / "data"
 DIR_INTERNOS = DIR_DATOS / "internos"
 DIR_EXTERNOS = DIR_DATOS / "externos"
 DIR_INDICE = DIR_DATOS / "vectorstore"
+DIR_OBSERVABILIDAD = DIR_DATOS / "observabilidad"
 DIR_PROMPTS = RAIZ / "prompts"
 DIR_EVIDENCIAS = RAIZ / "evidencias"
 

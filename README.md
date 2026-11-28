@@ -10,7 +10,7 @@ La EV3 mide ese agente. El encargo pide métricas de observabilidad, análisis d
 
 ## Estado
 
-La línea base del agente está en este repositorio. Las métricas, los registros estructurados y el dashboard de la EV3 todavía no están implementados. El orden de trabajo está en [el plan](docs/plan_eva3.md) y el contraste con la pauta en [la rúbrica](docs/rubrica_eva3.md).
+La línea base del agente está en este repositorio. Ya existen el [esquema del evento](docs/esquema_evento.md), la instrumentación en `src/agent.py` y el registro desde `src/evaluar.py`. Faltan la corrida completa de escenarios, el dashboard y el informe. El orden de trabajo está en [el plan](docs/plan_eva3.md) y el contraste con la pauta en [la rúbrica](docs/rubrica_eva3.md).
 
 ## Cómo ejecutar el agente de línea base
 
@@ -36,11 +36,14 @@ py -3 -m src.ingest
 streamlit run src/app.py
 ```
 
-6. Ejecutar la batería de escenarios ya definida:
+6. Ejecutar la batería de escenarios con observabilidad:
 
 ```bash
 py -3 -m src.evaluar
+py -3 -m src.evaluar --repeticiones 3
 ```
+
+Cada corrida escribe eventos en `data/observabilidad/crudo/` y un resumen en `data/observabilidad/resumenes/`. Esas carpetas crudas no se versionan.
 
 Las acciones siguen siendo simuladas: no se conecta ni modifica ningún sistema real de LogiRuta.
 
@@ -51,8 +54,11 @@ Las acciones siguen siendo simuladas: no se conecta ni modifica ningún sistema 
 - `prompts/`: instrucciones de generación.
 - `arquitectura/`: diagramas de la línea base.
 - `docs/alcance.md`, `docs/tools.md`, `docs/reglas.md`: decisiones operativas heredadas.
+- `docs/alcance_eva3.md`: límites de la EV3.
+- `docs/esquema_evento.md`: campos del evento de observabilidad.
 - `docs/plan_eva3.md`: pasos de la EV3.
 - `docs/rubrica_eva3.md`: indicadores IE1 a IE9 y qué evidencia cierra cada uno.
+- `src/observabilidad.py`: esquema, recursos y persistencia JSONL.
 
 ## Material de la evaluación
 

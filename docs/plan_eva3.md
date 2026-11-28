@@ -28,19 +28,19 @@ Cada consulta deja un evento con escenario, tipo de resultado, éxito o fallo de
 
 ### 1. Dejar el repositorio y la línea base
 
-Crear `EV3-solucionesIA`, traer el agente, los datos simulados, los prompts y la arquitectura, y dejar por escrito la rúbrica y este plan.
+Crear `EV3-solucionesIA`, traer el agente, los datos simulados, los prompts y la arquitectura, y dejar por escrito la rúbrica y este plan. **Hecho.**
 
 ### 2. Definir el evento de observabilidad
 
-Diseñar el registro de una consulta: identificador, fecha, escenario, etapas, duraciones, resultado de verificaciones, error y recursos. Acordar qué campos se omiten para no guardar prompts completos ni claves. Este esquema es el boceto que después cita el informe.
+Diseñar el registro de una consulta: identificador, fecha, escenario, etapas, duraciones, resultado de verificaciones, error y recursos. Acordar qué campos se omiten para no guardar prompts completos ni claves. Este esquema es el boceto que después cita el informe. **Hecho** en `docs/esquema_evento.md` y `src/observabilidad.py`.
 
 ### 3. Instrumentar el flujo sin cambiar las decisiones
 
-Medir alrededor de tracking, RAG, planner y LLM en `src/agent.py`. Persistir el evento al terminar cada consulta. La lógica de negocio de la EVA2 permanece igual: la EV3 observa, no reescribe las reglas.
+Medir alrededor de tracking, RAG, planner y LLM en `src/agent.py`. Persistir el evento al terminar cada consulta. La lógica de negocio de la EVA2 permanece igual: la EV3 observa, no reescribe las reglas. **Hecho.** `src/evaluar.py` anexa verificaciones y genera el resumen de corrida.
 
 ### 4. Correr la batería con variabilidad
 
-Ejecutar ESC-01 a ESC-07 y repetir los casos necesarios para la consistencia. Guardar el resumen de precisión, errores y latencia. Anotar fecha, proveedor y modelo, porque esos datos condicionan la comparación.
+Ejecutar ESC-01 a ESC-07 y repetir los casos necesarios para la consistencia. Guardar el resumen de precisión, errores y latencia. Anotar fecha, proveedor y modelo, porque esos datos condicionan la comparación. **Siguiente paso.**
 
 ### 5. Leer los registros y nombrar los cuellos de botella
 
@@ -74,4 +74,4 @@ Repartir los 10 minutos entre los dos integrantes: hallazgos de los logs, mejora
 
 ## Siguiente paso inmediato
 
-Definir el esquema del evento y el lugar del código donde se registra cada etapa. Con eso se puede instrumentar `src/agent.py` y correr la primera batería.
+Preparar el entorno local (`.env`, índice vectorial) y ejecutar la primera corrida de ESC-01 a ESC-07 con observabilidad activa.

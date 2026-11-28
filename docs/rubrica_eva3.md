@@ -8,6 +8,8 @@
 
 Esta matriz traduce la pauta a evidencia concreta sobre el agente ya construido. No es una calificación.
 
+**Avance (28-11-2026):** esquema de evento, instrumentación por etapa y persistencia JSONL listos. Smoke test de ESC-07 con precisión 1.0 y sin llamada al LLM. Pendiente: corrida completa ESC-01–ESC-07, dashboard e informe.
+
 ## Qué debe existir al cerrar la entrega
 
 - Al menos las métricas de precisión, consistencia, frecuencia de errores, latencia y uso de recursos, medidas en escenarios con datos distintos.

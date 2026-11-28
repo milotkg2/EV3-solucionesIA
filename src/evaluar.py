@@ -23,6 +23,15 @@ from typing import Callable
 
 from src.agent import ResultadoAgente, responder
 from src.config import CONFIG_MODELOS, DIR_EVIDENCIAS
+from src.observabilidad import (
+    DIR_CRUDO,
+    ContextoObservabilidad,
+    anexar_verificaciones,
+    guardar_resumen_corrida,
+    leer_eventos,
+    nueva_corrida_id,
+    persistir_evento,
+)
 
 DIR_SALIDA = DIR_EVIDENCIAS / "escenarios"
 PAUSA_ENTRE_ESCENARIOS_S = 15
@@ -174,7 +183,11 @@ def escribir_evidencia(escenario: Escenario, resultado: ResultadoAgente, checks:
         f"- **Fecha de ejecucion:** {datetime.now():%Y-%m-%d %H:%M}",
         f"- **Motor LLM:** {CONFIG_MODELOS.proveedor_llm} `{CONFIG_MODELOS.modelo_groq if CONFIG_MODELOS.proveedor_llm == 'groq' else ''}`",
         f"- **Tipo de flujo:** {resultado.tipo}",
-        f"- **Latencia:** recuperacion {resultado.latencia_recuperacion_s} s · LLM {resultado.latencia_llm_s} s",
+        (
+            f"- **Latencia:** tracking {resultado.latencia_tracking_s} s · "
+            f"rag {resultado.latencia_rag_s} s · planner {resultado.latencia_planner_s} s · "
+            f"LLM {resultado.latencia_llm_s} s · total {resultado.latencia_total_s} s"
+        ),
         f"- **Resultado esperado:** {escenario.objetivo}",
         "",
         "## 1. Consulta del usuario",
@@ -265,44 +278,84 @@ def escribir_resumen(filas: list[dict]) -> None:
     (DIR_SALIDA / "RESUMEN.md").write_text("\n".join(lineas) + "\n", encoding="utf-8")
 
 
-def ejecutar(ids: list[str] | None = None, pausa: int = PAUSA_ENTRE_ESCENARIOS_S) -> None:
+def ejecutar(
+    ids: list[str] | None = None,
+    pausa: int = PAUSA_ENTRE_ESCENARIOS_S,
+    repeticiones: int = 1,
+) -> None:
     DIR_SALIDA.mkdir(parents=True, exist_ok=True)
     seleccion = [e for e in ESCENARIOS if not ids or e.id in ids]
     filas: list[dict] = []
+    corrida_id = nueva_corrida_id()
+    print(f"Corrida de observabilidad: {corrida_id}")
 
-    for posicion, escenario in enumerate(seleccion):
-        if posicion > 0 and pausa:
-            time.sleep(pausa)
-        print(f"Ejecutando {escenario.id}: {escenario.titulo}")
-        resultado = responder(escenario.consulta)
-        checks = [(v.descripcion, bool(v.evaluar(resultado))) for v in escenario.verificaciones]
-        archivo = escribir_evidencia(escenario, resultado, checks)
-        ok = sum(c for _, c in checks)
-        print(f"  -> {ok}/{len(checks)} verificaciones | {resultado.tipo} | "
-              f"{resultado.latencia_recuperacion_s + resultado.latencia_llm_s:.1f} s")
-        filas.append({
-            "id": escenario.id,
-            "titulo": escenario.titulo,
-            "consulta": escenario.consulta,
-            "tipo": resultado.tipo,
-            "checks_ok": ok,
-            "checks_total": len(checks),
-            "checks": [{"verificacion": d, "cumple": c} for d, c in checks],
-            "latencia_recuperacion_s": resultado.latencia_recuperacion_s,
-            "latencia_llm_s": resultado.latencia_llm_s,
-            "latencia_total_s": resultado.latencia_recuperacion_s + resultado.latencia_llm_s,
-            "tiene_citas": tiene_citas(resultado),
-            "fragmentos": [f"{f.documento} — {f.seccion}" for f in resultado.fragmentos],
-            "respuesta": resultado.respuesta,
-            "error": resultado.error,
-            "archivo": archivo,
-        })
+    for repeticion in range(1, max(1, repeticiones) + 1):
+        for posicion, escenario in enumerate(seleccion):
+            if not (repeticion == 1 and posicion == 0) and pausa:
+                time.sleep(pausa)
+            etiqueta = f"{escenario.id}" + (f" r{repeticion}" if repeticiones > 1 else "")
+            print(f"Ejecutando {etiqueta}: {escenario.titulo}")
+            contexto_obs = ContextoObservabilidad(
+                corrida_id=corrida_id,
+                origen="evaluar",
+                escenario_id=escenario.id,
+                repeticion=repeticion if repeticiones > 1 else None,
+            )
+            resultado = responder(escenario.consulta, observabilidad=contexto_obs)
+            checks = [(v.descripcion, bool(v.evaluar(resultado))) for v in escenario.verificaciones]
+            if resultado.evento is not None:
+                anexar_verificaciones(resultado.evento, checks)
+                persistir_evento(resultado.evento)
+            archivo = escribir_evidencia(escenario, resultado, checks)
+            ok = sum(c for _, c in checks)
+            total_s = resultado.latencia_total_s or (
+                resultado.latencia_recuperacion_s + resultado.latencia_llm_s
+            )
+            print(
+                f"  -> {ok}/{len(checks)} verificaciones | {resultado.tipo} | "
+                f"track {resultado.latencia_tracking_s:.2f}s · "
+                f"rag {resultado.latencia_rag_s:.2f}s · "
+                f"plan {resultado.latencia_planner_s:.2f}s · "
+                f"llm {resultado.latencia_llm_s:.2f}s · "
+                f"total {total_s:.2f}s"
+            )
+            filas.append({
+                "id": escenario.id,
+                "titulo": escenario.titulo,
+                "consulta": escenario.consulta,
+                "tipo": resultado.tipo,
+                "checks_ok": ok,
+                "checks_total": len(checks),
+                "checks": [{"verificacion": d, "cumple": c} for d, c in checks],
+                "latencia_tracking_s": resultado.latencia_tracking_s,
+                "latencia_rag_s": resultado.latencia_rag_s,
+                "latencia_planner_s": resultado.latencia_planner_s,
+                "latencia_recuperacion_s": resultado.latencia_recuperacion_s,
+                "latencia_llm_s": resultado.latencia_llm_s,
+                "latencia_total_s": total_s,
+                "reintentos_llm": resultado.reintentos_llm,
+                "rss_mb_delta": (
+                    resultado.evento.recursos.rss_mb_delta if resultado.evento else None
+                ),
+                "evento_id": resultado.evento.evento_id if resultado.evento else None,
+                "corrida_id": corrida_id,
+                "repeticion": repeticion if repeticiones > 1 else None,
+                "tiene_citas": tiene_citas(resultado),
+                "fragmentos": [f"{f.documento} — {f.seccion}" for f in resultado.fragmentos],
+                "respuesta": resultado.respuesta,
+                "error": resultado.error,
+                "archivo": archivo,
+            })
 
     if not ids:
         escribir_resumen(filas)
-    (DIR_SALIDA / ("resultados.json" if not ids else f"resultados_{'_'.join(ids)}.json")).write_text(
+    nombre_json = "resultados.json" if not ids else f"resultados_{'_'.join(ids)}.json"
+    (DIR_SALIDA / nombre_json).write_text(
         json.dumps(filas, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    eventos = leer_eventos(DIR_CRUDO / f"corrida_{corrida_id}.jsonl")
+    resumen_path = guardar_resumen_corrida(corrida_id, eventos)
+    print(f"Resumen de observabilidad: {resumen_path}")
 
 
 if __name__ == "__main__":
@@ -310,5 +363,11 @@ if __name__ == "__main__":
     analizador.add_argument("--escenario", action="append", help="ID de escenario, ej. ESC-02")
     analizador.add_argument("--pausa", type=int, default=PAUSA_ENTRE_ESCENARIOS_S,
                             help="Segundos entre escenarios (cuota gratuita del LLM)")
+    analizador.add_argument(
+        "--repeticiones",
+        type=int,
+        default=1,
+        help="Veces que se repite cada escenario para medir consistencia",
+    )
     argumentos = analizador.parse_args()
-    ejecutar(argumentos.escenario, argumentos.pausa)
+    ejecutar(argumentos.escenario, argumentos.pausa, argumentos.repeticiones)

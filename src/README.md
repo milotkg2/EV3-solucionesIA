@@ -11,6 +11,8 @@
 | `planner.py` | EVA2 | Planificacion determinista, aprobaciones y prevención de gestiones duplicadas |
 | `agent.py` | EVA1 + EVA2 | Orquestacion: contexto, tracking, RAG, planner y LLM |
 | `app.py` | EVA1 + EVA2 | Interfaz Streamlit con panel de evidencia, memoria y gestiones simuladas |
-| `evaluar.py` | Línea base EVA1 | Ejecuta los siete escenarios heredados; aún no evalúa los escenarios nuevos de EVA2 |
+| `pages/1_Observabilidad.py` | EV3 | Dashboard: precisión, consistencia, errores, latencia y recursos por corrida |
+| `observabilidad.py` | EV3 | Esquema de evento, JSONL, resumenes y metricas del dashboard |
+| `evaluar.py` | EVA1 + EV3 | Bateria ESC-01..07 con verificaciones, repeticiones y registro de observabilidad |
 
 Como instalar y probar: ver el `README.md` de la raiz del repositorio.

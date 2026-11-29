@@ -37,7 +37,7 @@ Cada consulta del agente produce un evento JSON. Los eventos crudos se escriben 
 1. `responder()` mide cada etapa y arma el evento.
 2. Si el origen no es `evaluar`, el evento se escribe al terminar la consulta.
 3. Si el origen es `evaluar`, primero se anexan las verificaciones y después se escribe una sola línea JSONL.
-4. Al cerrar la batería se genera `resumen_<corrida_id>.json` con precisiones, tasa de error y latencias por escenario.
+4. Al cerrar la batería se genera `resumen_<corrida_id>.json` con precisión, consistencia, tasa de error, latencias por etapa y recursos por escenario. El dashboard Streamlit (`src/pages/1_Observabilidad.py`) lee esos resumenes y, si existen, los eventos crudos.
 
 ## Ejemplo mínimo
 

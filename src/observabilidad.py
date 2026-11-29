@@ -246,37 +246,72 @@ def leer_eventos(ruta: Path) -> list[dict[str, Any]]:
     return eventos
 
 
+def _es_error_evento(ev: dict[str, Any]) -> bool:
+    return ev.get("tipo") == "error" or bool(ev.get("error"))
+
+
+def _media(valores: list[float]) -> float | None:
+    if not valores:
+        return None
+    return round(sum(valores) / len(valores), 4)
+
+
+def _media_etapa(eventos: list[dict[str, Any]], clave: str) -> float | None:
+    valores = [float(ev.get("etapas", {}).get(clave, 0.0) or 0.0) for ev in eventos]
+    media = _media(valores)
+    return round(media, 3) if media is not None else None
+
+
 def resumir_eventos(eventos: list[dict[str, Any]]) -> dict[str, Any]:
-    """Agrega precision, errores y latencias para el dashboard y el informe."""
+    """Agrega precision, consistencia, errores, latencias y recursos para dashboard/informe."""
     if not eventos:
         return {
             "n_eventos": 0,
             "precision_global": None,
+            "consistencia_global": None,
             "tasa_error": None,
             "latencia_media_total_s": None,
+            "latencia_media_etapas_s": {},
+            "recursos_medios": {},
+            "reintentos_llm_total": 0,
             "por_escenario": {},
         }
 
-    def _es_error(ev: dict[str, Any]) -> bool:
-        if ev.get("tipo") == "error" or ev.get("error"):
-            return True
-        return False
-
     con_precision = [ev for ev in eventos if ev.get("precision") is not None]
-    precision_global = (
-        round(sum(ev["precision"] for ev in con_precision) / len(con_precision), 4)
-        if con_precision
-        else None
-    )
+    precision_global = _media([float(ev["precision"]) for ev in con_precision])
+
+    # Consistencia: fraccion de corridas del escenario con precision perfecta (1.0).
     # envio_no_encontrado es control esperado, no falla operativa.
     medibles_error = [ev for ev in eventos if not ev.get("es_control_sin_llm")]
     tasa_error = (
-        round(sum(1 for ev in medibles_error if _es_error(ev)) / len(medibles_error), 4)
+        round(sum(1 for ev in medibles_error if _es_error_evento(ev)) / len(medibles_error), 4)
         if medibles_error
         else None
     )
-    totales = [ev.get("etapas", {}).get("total_s", 0.0) or 0.0 for ev in eventos]
-    latencia_media = round(sum(totales) / len(totales), 3) if totales else None
+    latencia_media = _media_etapa(eventos, "total_s")
+    latencia_media_etapas_s = {
+        "tracking_s": _media_etapa(eventos, "tracking_s"),
+        "rag_s": _media_etapa(eventos, "rag_s"),
+        "planner_s": _media_etapa(eventos, "planner_s"),
+        "llm_s": _media_etapa(eventos, "llm_s"),
+        "total_s": latencia_media,
+    }
+
+    deltas_rss = [
+        float(ev["recursos"]["rss_mb_delta"])
+        for ev in eventos
+        if isinstance(ev.get("recursos"), dict) and ev["recursos"].get("rss_mb_delta") is not None
+    ]
+    cpu_vals = [
+        float(ev["recursos"]["cpu_percent"])
+        for ev in eventos
+        if isinstance(ev.get("recursos"), dict) and ev["recursos"].get("cpu_percent") is not None
+    ]
+    recursos_medios = {
+        "rss_mb_delta": round(_media(deltas_rss), 2) if deltas_rss else None,
+        "cpu_percent": round(_media(cpu_vals), 2) if cpu_vals else None,
+    }
+    reintentos_llm_total = sum(int((ev.get("llm") or {}).get("reintentos") or 0) for ev in eventos)
 
     por_escenario: dict[str, Any] = {}
     for ev in eventos:
@@ -287,27 +322,65 @@ def resumir_eventos(eventos: list[dict[str, Any]]) -> dict[str, Any]:
                 "n": 0,
                 "precisiones": [],
                 "latencias_total_s": [],
+                "latencias_etapas": {
+                    "tracking_s": [],
+                    "rag_s": [],
+                    "planner_s": [],
+                    "llm_s": [],
+                },
+                "rss_mb_delta": [],
+                "reintentos_llm": 0,
                 "errores": 0,
                 "controles_sin_llm": 0,
+                "exitos_completos": 0,
             },
         )
         bucket["n"] += 1
         if ev.get("precision") is not None:
-            bucket["precisiones"].append(ev["precision"])
-        bucket["latencias_total_s"].append(ev.get("etapas", {}).get("total_s", 0.0) or 0.0)
+            precis = float(ev["precision"])
+            bucket["precisiones"].append(precis)
+            if precis >= 1.0:
+                bucket["exitos_completos"] += 1
+        bucket["latencias_total_s"].append(float(ev.get("etapas", {}).get("total_s", 0.0) or 0.0))
+        for etapa in bucket["latencias_etapas"]:
+            bucket["latencias_etapas"][etapa].append(
+                float(ev.get("etapas", {}).get(etapa, 0.0) or 0.0)
+            )
+        recursos = ev.get("recursos") or {}
+        if recursos.get("rss_mb_delta") is not None:
+            bucket["rss_mb_delta"].append(float(recursos["rss_mb_delta"]))
+        bucket["reintentos_llm"] += int((ev.get("llm") or {}).get("reintentos") or 0)
         if ev.get("es_control_sin_llm"):
             bucket["controles_sin_llm"] += 1
-        elif _es_error(ev):
+        elif _es_error_evento(ev):
             bucket["errores"] += 1
 
     resumen_escenarios: dict[str, Any] = {}
+    consistencias: list[float] = []
     for clave, bucket in por_escenario.items():
         precis = bucket["precisiones"]
         lats = bucket["latencias_total_s"]
+        n_con_precision = len(precis)
+        consistencia = (
+            round(bucket["exitos_completos"] / n_con_precision, 4) if n_con_precision else None
+        )
+        if consistencia is not None:
+            consistencias.append(consistencia)
         resumen_escenarios[clave] = {
             "n": bucket["n"],
             "precision_media": round(sum(precis) / len(precis), 4) if precis else None,
+            "consistencia": consistencia,
             "latencia_media_total_s": round(sum(lats) / len(lats), 3) if lats else None,
+            "latencia_media_etapas_s": {
+                etapa: round(sum(vals) / len(vals), 3) if vals else None
+                for etapa, vals in bucket["latencias_etapas"].items()
+            },
+            "rss_mb_delta_medio": (
+                round(sum(bucket["rss_mb_delta"]) / len(bucket["rss_mb_delta"]), 2)
+                if bucket["rss_mb_delta"]
+                else None
+            ),
+            "reintentos_llm": bucket["reintentos_llm"],
             "errores": bucket["errores"],
             "controles_sin_llm": bucket["controles_sin_llm"],
         }
@@ -315,9 +388,75 @@ def resumir_eventos(eventos: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "n_eventos": len(eventos),
         "precision_global": precision_global,
+        "consistencia_global": _media(consistencias),
         "tasa_error": tasa_error,
         "latencia_media_total_s": latencia_media,
+        "latencia_media_etapas_s": latencia_media_etapas_s,
+        "recursos_medios": recursos_medios,
+        "reintentos_llm_total": reintentos_llm_total,
         "por_escenario": resumen_escenarios,
+    }
+
+
+def listar_corridas() -> list[dict[str, Any]]:
+    """Corridas disponibles a partir de resumenes JSON, mas recientes primero."""
+    DIR_RESUMENES.mkdir(parents=True, exist_ok=True)
+    corridas: list[dict[str, Any]] = []
+    for ruta in sorted(DIR_RESUMENES.glob("resumen_*.json"), reverse=True):
+        try:
+            datos = json.loads(ruta.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        corridas.append(
+            {
+                "corrida_id": datos.get("corrida_id") or ruta.stem.removeprefix("resumen_"),
+                "generado_utc": datos.get("generado_utc"),
+                "proveedor_llm": datos.get("proveedor_llm"),
+                "modelo": datos.get("modelo"),
+                "n_eventos": datos.get("n_eventos"),
+                "ruta_resumen": str(ruta),
+            }
+        )
+    return corridas
+
+
+def cargar_resumen_corrida(corrida_id: str) -> dict[str, Any] | None:
+    ruta = DIR_RESUMENES / f"resumen_{corrida_id}.json"
+    if not ruta.exists():
+        return None
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+def cargar_eventos_corrida(corrida_id: str) -> list[dict[str, Any]]:
+    return leer_eventos(DIR_CRUDO / f"corrida_{corrida_id}.jsonl")
+
+
+def metricas_dashboard(corrida_id: str) -> dict[str, Any]:
+    """Une resumen persistido con recalculo desde eventos crudos (si existen)."""
+    eventos = cargar_eventos_corrida(corrida_id)
+    resumen_guardado = cargar_resumen_corrida(corrida_id) or {}
+    if eventos:
+        agregado = resumir_eventos(eventos)
+    else:
+        agregado = {
+            "n_eventos": resumen_guardado.get("n_eventos", 0),
+            "precision_global": resumen_guardado.get("precision_global"),
+            "consistencia_global": resumen_guardado.get("consistencia_global"),
+            "tasa_error": resumen_guardado.get("tasa_error"),
+            "latencia_media_total_s": resumen_guardado.get("latencia_media_total_s"),
+            "latencia_media_etapas_s": resumen_guardado.get("latencia_media_etapas_s", {}),
+            "recursos_medios": resumen_guardado.get("recursos_medios", {}),
+            "reintentos_llm_total": resumen_guardado.get("reintentos_llm_total", 0),
+            "por_escenario": resumen_guardado.get("por_escenario", {}),
+        }
+    return {
+        "corrida_id": corrida_id,
+        "generado_utc": resumen_guardado.get("generado_utc"),
+        "proveedor_llm": resumen_guardado.get("proveedor_llm"),
+        "modelo": resumen_guardado.get("modelo"),
+        "eventos": eventos,
+        "tiene_eventos_crudos": bool(eventos),
+        **agregado,
     }
 
 

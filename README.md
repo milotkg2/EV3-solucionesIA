@@ -10,7 +10,7 @@ La EV3 mide ese agente. El encargo pide métricas de observabilidad, análisis d
 
 ## Estado
 
-La línea base del agente está en este repositorio. Ya existen el [esquema del evento](docs/esquema_evento.md), la instrumentación en `src/agent.py` y el registro desde `src/evaluar.py`. Faltan la corrida completa de escenarios, el dashboard y el informe. El orden de trabajo está en [el plan](docs/plan_eva3.md) y el contraste con la pauta en [la rúbrica](docs/rubrica_eva3.md).
+La línea base del agente está en este repositorio. Ya existen instrumentación, [dashboard](src/pages/1_Observabilidad.py), [recomendaciones](docs/recomendaciones_eva3.md), [uso responsable](docs/seguridad_uso_responsable.md), [capturas](evidencias/capturas/) y el [Word del informe](evidencias/Informe_EV3_Observabilidad_LogiRuta.docx) (faltan §7–8 sin IA). El orden está en [el plan](docs/plan_eva3.md) y la pauta en [la rúbrica](docs/rubrica_eva3.md).
 
 ## Cómo ejecutar el agente de línea base
 
@@ -30,7 +30,7 @@ pip install -r requirements.txt
 py -3 -m src.ingest
 ```
 
-5. Abrir la interfaz:
+5. Abrir la interfaz (Mesa de Control) y el dashboard de observabilidad (página *Observabilidad* en la barra lateral):
 
 ```bash
 streamlit run src/app.py
@@ -58,6 +58,8 @@ Las acciones siguen siendo simuladas: no se conecta ni modifica ningún sistema 
 - `docs/esquema_evento.md`: campos del evento de observabilidad.
 - `docs/plan_eva3.md`: pasos de la EV3.
 - `docs/rubrica_eva3.md`: indicadores IE1 a IE9 y qué evidencia cierra cada uno.
+- `docs/recomendaciones_eva3.md`: mejoras ancladas a métricas (desempeño, sostenibilidad, escalabilidad).
+- `docs/seguridad_uso_responsable.md`: datos hacia el LLM, local, claves y aprobación humana.
 - `src/observabilidad.py`: esquema, recursos y persistencia JSONL.
 
 ## Material de la evaluación

@@ -1,0 +1,1109 @@
+[
+  {
+    "id": "ESC-01",
+    "titulo": "Retraso por congestion en temporada alta (M01)",
+    "consulta": "El cliente del envio LR-2026-004182 reclama que su pedido no ha llegado. Que le respondo y que corresponde hacer?",
+    "tipo": "diagnostico",
+    "checks_ok": 6,
+    "checks_total": 6,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Atribuye la responsabilidad a LogiRuta",
+        "cumple": true
+      },
+      {
+        "verificacion": "Escala a Jefe de Operaciones o Gerencia",
+        "cumple": true
+      },
+      {
+        "verificacion": "Aplica compensacion del tramo (reembolso o reposicion)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Recupera la politica de compensaciones POL-COM-003",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.021,
+    "latencia_rag_s": 4.502,
+    "latencia_planner_s": 0.002,
+    "latencia_recuperacion_s": 4.52,
+    "latencia_llm_s": 5.929,
+    "latencia_total_s": 10.454,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 72.22,
+    "evento_id": "6f18418702174df8a9a884ebdd9f23b0",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 1,
+    "tiene_citas": true,
+    "fragmentos": [
+      "CAT-OPS-007 — M01 — Congestion vial o sobrecarga de ruta",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "POL-COM-003 — 2. Tabla de compensaciones al consumidor final",
+      "SLA-COM-002 — 4. Umbrales de incidente de SLA",
+      "SOP-OPS-014 — 7. Escalamiento",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "CAT-OPS-007 — Tabla resumen de responsabilidad"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable:** Congestión vial / sobrecarga de ruta (motivo M01) detectado en el tracking al regresar a hub sin intento de entrega por cierre de Avenida Pajaritos[F1].  \n- **Responsable:** LogiRuta (planificación de ruta) según el catálogo de motivos[F1].  \n- **Computa para SLA:** Sí, el motivo M01 está marcado como “Computa para SLA”[F1].  \n- **Intentos de entrega:** No se registró ningún intento de entrega (estado `EN_RUTA` con retorno a hub)【Hechos verificados】. No hay fragmento que indique cuántos intentos quedan, por lo que no se especifica.\n\n### 2. Acción operativa\n1. **Reprogramar la entrega** con prioridad alta y generar una nueva fecha estimada.  \n2. **Informar al cliente** la nueva fecha mediante el canal de atención correspondiente.  \n3. **Registrar incidente de SLA** por incumplimiento (retraso > 72 h)[F2].  \n4. **Escalar a N3 – Jefe de Operaciones** dentro de las 24 h hábiles, ya que el retraso supera 72 h y es atribuible a LogiRuta[F5].  \n5. **Proponer compensación** de reposición o reembolso del producto + reembolso del despacho, que debe ser aprobada por la Gerencia Comercial según la tabla de compensaciones[F3].  \n6. **Escalar a Gerencia Comercial (N4)** para la autorización final de la compensación y la gestión de reposición/reembolso, tal como indica el plan operativo (referencia a POL‑COM‑003 §2 y §4, SOP‑OPS‑014 §7, SLA‑COM‑002 §4)[F3][F5].  \n\n- **Nivel de escalamiento:** N3 (Jefe de Operaciones) con plazo máximo 24 h hábiles[F5]; posterior escalamiento a N4 (Gerencia Comercial) según el plan.  \n- **Compensación que corresponde:** Gestión de reposición o reembolso del producto con el retailer + reembolso del despacho, **requiere aprobación de Gerencia Comercial**[F3].  \n\n### 3. Mensaje sugerido para el cliente\n> Estimado cliente, lamentamos el retraso en la entrega de su pedido. Estamos reprogramando la entrega con prioridad alta y le comunicaremos la nueva fecha estimada a la brevedad. Agradecemos su comprensión y quedamos a su disposición por este mismo canal de atención para cualquier consulta【canal de atencion】.\n\n### 4. Alertas\n- **Riesgo contractual:** El retraso de 7 días supera el umbral de 72 h, lo que genera un incidente grave de SLA y puede conllevar penalizaciones económicas según la tabla de umbrales[F4].  \n- **Riesgo de reclamo SERNAC:** Dado el incumplimiento de la fecha prometida y la posible afectación al consumidor, existe riesgo de reclamo ante SERNAC.  \n- **Temporada alta:** El servicio ND **no admite extensión de plazo** en temporada alta y el retailer no informó extensión al consumidor, por lo que la fecha promesa original sigue vigente[F6].  \n\n### 5. Fuentes utilizadas\n- **[F1]** CAT‑OPS‑007 – Motivo M01 y responsabilidad LogiRuta.  \n- **[F2]** SOP‑OPS‑014 – Matriz de decisión de acción operativa.  \n- **[F3]** POL‑COM‑003 – Tabla de compensaciones al consumidor final.  \n- **[F4]** SLA‑COM‑002 – Umbrales de incidente de SLA.  \n- **[F5]** SOP‑OPS‑014 – Escalamiento (N3, N4).  \n- **[F6]** SLA‑COM‑002 – Protocolo de peaks de demanda (extensión de plazo en temporada alta).",
+    "error": null,
+    "archivo": "ESC-01.md"
+  },
+  {
+    "id": "ESC-02",
+    "titulo": "Cliente ausente con dos intentos fallidos (M02)",
+    "consulta": "El cliente del envio LR-2026-005271 reclama que no le ha llegado y pide compensacion. Que hago?",
+    "tipo": "diagnostico",
+    "checks_ok": 5,
+    "checks_total": 5,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica que no corresponde compensacion",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica el intento restante",
+        "cumple": true
+      },
+      {
+        "verificacion": "Recupera la regla de intentos (SOP-OPS-014 §4)",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.009,
+    "latencia_rag_s": 2.409,
+    "latencia_planner_s": 0.003,
+    "latencia_recuperacion_s": 2.42,
+    "latencia_llm_s": 3.854,
+    "latencia_total_s": 6.275,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.54,
+    "evento_id": "0862e3fa72294fef8fbd4353bf10f43e",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 1,
+    "tiene_citas": true,
+    "fragmentos": [
+      "SLA-COM-002 — 5. Exclusiones de responsabilidad",
+      "SOP-OPS-014 — 4. Regla de intentos de entrega",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "CAT-OPS-007 — M02 — Cliente ausente",
+      "SOP-OPS-014 — 3. Definiciones operativas",
+      "SLA-COM-002 — 1. Proposito"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable del retraso:** El paquete presenta dos intentos fallidos por **Cliente ausente (motivo M02)**, según el historial de tracking y la definición de M02 [**F6**].  \n- **Responsable:** Consumidor (según catálogo) [**Hechos verificados**].  \n- **¿Computa para SLA?:** No computa como incumplimiento de SLA porque los retrasos por ausencia del consumidor están excluidos [**F1**].  \n- **Intentos de entrega restantes:** La regla permite **hasta 3 intentos** para M02 y ya se realizaron **2** [**F2**]; por lo tanto **queda 1 intento** por ejecutar.\n\n### 2. Acción operativa\n1. **Contactar al cliente** para acordar una ventana horaria y programar el **tercer intento** dentro de **24 a 48 horas hábiles** [**F6**].  \n2. Registrar la reprogramación en el sistema como **PENDIENTE_REPROGRAMACIÓN**.  \n3. **Si el tercer intento también falla**, generar **Devolución al origen (RTO)** y notificar al retailer el mismo día hábil [**F3**].  \n\n- **Nivel de escalamiento:** Ninguno en esta fase; en caso de que el tercer intento falle, escalar a **Jefe de Operaciones** [**F3**].  \n- **Compensación:** No corresponde compensación porque la causa es atribuible al consumidor [**F6**, **F3**]. No se requiere aprobación de ningún responsable.\n\n### 3. Mensaje sugerido para el cliente\n> Estimado cliente,  \n> Lamentamos que no haya sido posible entregarle su pedido en los intentos anteriores. Para poder concretar la entrega, le solicitamos que nos indique una ventana horaria disponible en los próximos 2 días hábiles. Puede responder a este mensaje o comunicarse a través de nuestro [canal de atención]. Agradecemos su colaboración.  \n\n### 4. Alertas\n- **Riesgo contractual / reclamo SERNAC:** Existe un riesgo de reclamo por retraso, pero al tratarse de una causa atribuible al consumidor y habiéndose informado la extensión de plazo, el riesgo es bajo.  \n- **Temporada ALTA:** La extensión de plazo es válida porque **se informó al consumidor** [**F4**]; por lo tanto, la fecha promesa extendida se mantiene y no genera incumplimiento de SLA.  \n\n### 5. Fuentes utilizadas\n- **[F1]** SLA‑COM‑002 – 5. Exclusiones de responsabilidad.  \n- **[F2]** SOP‑OPS‑014 – 4. Regla de intentos de entrega.  \n- **[F3]** SOP‑OPS‑014 – 6. Matriz de decisión de acción operativa.  \n- **[F4]** SLA‑COM‑002 – 6. Protocolo de peaks de demanda.  \n- **[F6]** CAT‑OPS‑007 – M02 Cliente ausente.",
+    "error": null,
+    "archivo": "ESC-02.md"
+  },
+  {
+    "id": "ESC-03",
+    "titulo": "Direccion incompleta (M03)",
+    "consulta": "Que hacemos con el envio LR-2026-006123? El transportista dice que no encuentra la direccion.",
+    "tipo": "diagnostico",
+    "checks_ok": 6,
+    "checks_total": 6,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Pide validar la direccion con el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Menciona el plazo de 48 horas",
+        "cumple": true
+      },
+      {
+        "verificacion": "Menciona devolucion al origen si no responde",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica que no corresponde compensacion",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.005,
+    "latencia_rag_s": 2.442,
+    "latencia_planner_s": 0.002,
+    "latencia_recuperacion_s": 2.45,
+    "latencia_llm_s": 8.341,
+    "latencia_total_s": 10.79,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.24,
+    "evento_id": "fba6ad405c8e4a20a5fd422db6037ee2",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 1,
+    "tiene_citas": true,
+    "fragmentos": [
+      "CAT-OPS-007 — M03 — Direccion incompleta o erronea",
+      "SOP-OPS-014 — 4. Regla de intentos de entrega",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "SLA-COM-002 — 5. Exclusiones de responsabilidad",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "SOP-OPS-014 — 7. Escalamiento",
+      "EXT-NORM-002 — 4. Limite de uso en la solucion"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable del retraso:** Dirección incompleta o errónea (motivo M03) detectada en el tracking (`DIRECCION_OBSERVADA`) [F1].  \n- **Responsable:** Consumidor / Retailer, según el catálogo de responsabilidad [F1].  \n- **Computa para SLA:** No computa para SLA porque el retraso se originó por datos de dirección incorrectos [F4].  \n- **Intentos de entrega restantes:** Se han realizado 2 contactos fallidos (17 / 18 y 19 de septiembre). La regla permite **hasta 2 intentos** tras validar la dirección [F2]; por lo tanto **no quedan intentos** y, de no obtener respuesta en 48 h, procede devolución al origen [F2].\n\n### 2. Acción operativa\n1. **Contactar al consumidor** para validar la dirección (número, departamento, etc.) [F3].  \n2. **Esperar 48 h hábiles** a que el cliente responda.  \n3. Si no hay respuesta, **generar devolución al origen** y notificar al retailer [F3].  \n\n- **Nivel de escalamiento:** N1 – Mesa de Control, con plazo máximo de 4 horas hábiles para registrar la acción [F7].  \n- **Compensación:** No corresponde compensación alguna [F1][F3]; no se requiere aprobación.\n\n### 3. Mensaje sugerido para el cliente\n> Estimado cliente, hemos detectado que la dirección de entrega está incompleta. Necesitamos que nos confirme el número y/o departamento para poder completar su envío. Por favor, contáctenos a través de nuestro [canal de atención] a la brevedad. Gracias por su comprensión.\n\n### 4. Alertas\nSin alertas.\n\n### 5. Fuentes utilizadas\n- **[F1]** CAT-OPS-007 — M03 – Dirección incompleta o errónea.  \n- **[F2]** SOP-OPS-014 — 4. Regla de intentos de entrega.  \n- **[F3]** SOP-OPS-014 — 6. Matriz de decisión de acción operativa.  \n- **[F4]** SLA-COM-002 — 5. Exclusiones de responsabilidad.  \n- **[F5]** SLA-COM-002 — 6. Protocolo de peaks de demanda (servicio ND no admite extensión).  \n- **[F7]** SOP-OPS-014 — 7. Escalamiento.",
+    "error": null,
+    "archivo": "ESC-03.md"
+  },
+  {
+    "id": "ESC-04",
+    "titulo": "Quiebre de capacidad del hub, retailer Tier 1 same day (M04)",
+    "consulta": "ElectroMax nos pregunta por el envio LR-2026-007334, era same day y sigue en el hub. Que corresponde?",
+    "tipo": "diagnostico",
+    "checks_ok": 6,
+    "checks_total": 6,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Atribuye la responsabilidad a LogiRuta",
+        "cumple": true
+      },
+      {
+        "verificacion": "Escala a Jefe de Operaciones o Gerencia",
+        "cumple": true
+      },
+      {
+        "verificacion": "Aplica compensacion",
+        "cumple": true
+      },
+      {
+        "verificacion": "Advierte riesgo de penalizacion contractual",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.011,
+    "latencia_rag_s": 2.523,
+    "latencia_planner_s": 0.002,
+    "latencia_recuperacion_s": 2.53,
+    "latencia_llm_s": 18.413,
+    "latencia_total_s": 20.949,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.09,
+    "evento_id": "f48dec9054e04b228733b3c1aad05e8d",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 1,
+    "tiene_citas": true,
+    "fragmentos": [
+      "CAT-OPS-007 — M04 — Quiebre de capacidad del hub",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "POL-COM-003 — 2. Tabla de compensaciones al consumidor final",
+      "SLA-COM-002 — 4. Umbrales de incidente de SLA",
+      "SOP-OPS-014 — 7. Escalamiento",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "SLA-COM-002 — 5. Exclusiones de responsabilidad"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable:** Quiebre de capacidad del hub (motivo M04) evidenciado por el historial de tracking que muestra el paquete detenido en el hub de Quilicura sin asignación de ruta desde el 16 / 09 / 2026 [**F1**].\n- **Responsable:** LogiRuta, según el catálogo de responsabilidad del motivo M04 [**F1**].\n- **Computa para SLA:** Sí (dato verificado en los hechos del envío).  \n- **Intentos de entrega:** 0 (no hay registro de intentos en el tracking y ningún fragmento respalda un cálculo de intentos restantes).\n\n### 2. Acción operativa\n1. **Registrar incidente de SLA** y crear ticket interno.  \n2. **Activar la red de transportistas freelance** y, de ser necesario, derivar la carga a un hub alternativo [**F1**].  \n3. **Reprogramar la entrega con prioridad alta** y notificar al retailer ElectroMax del nuevo plazo estimado.  \n4. **Escalar a Jefe de Operaciones (N3)** dentro de 24 horas hábiles, dado que el retraso supera 72 horas y es atribuible a LogiRuta [**F5**].  \n5. **Propuesta de escalamiento a Gerencia Comercial** para autorizar la reposición o reembolso del producto y el reembolso del despacho, según el plan operativo (pendiente de aprobación) – *Sin respaldo documental: escalar a Gerencia Comercial*.  \n6. **Aplicar compensación correspondiente** (reposición o reembolso del producto + reembolso del despacho) una vez sea aprobada por Gerencia Comercial [**F3**].\n\n### 3. Mensaje sugerido para el cliente\n> Estimado cliente, lamentamos el retraso en la entrega de su pedido. Estamos trabajando para reactivar el envío lo antes posible y le mantendremos informado del nuevo horario de entrega. Para cualquier consulta, por favor comuníquese a través de nuestro [canal de atención]. Gracias por su comprensión.\n\n### 4. Alertas\n- **Riesgo contractual:** El retraso de 7 días supera el umbral de 72 horas, generando un incidente de SLA de nivel **grave** y una posible penalización económica [**F4**].  \n- **Riesgo de reclamo SERNAC:** Dado el incumplimiento de SLA y la ausencia de extensión de plazo, existe riesgo de reclamo ante SERNAC.  \n- **Temporada alta:** El servicio SD (same day) **no admite extensión de plazo** en temporada alta, por lo que la fecha promesa original sigue vigente [**F6**].  \n- **Sin otras alertas.**\n\n### 5. Fuentes utilizadas\n- **[F1]** CAT-OPS-007 – M04 – Quiebre de capacidad del hub.  \n- **[F2]** SOP-OPS-014 – Matriz de decisión de acción operativa.  \n- **[F3]** POL-COM-003 – Tabla de compensaciones al consumidor final.  \n- **[F4]** SLA-COM-002 – Umbrales de incidente de SLA.  \n- **[F5]** SOP-OPS-014 – Escalamiento.  \n- **[F6]** SLA-COM-002 – Protocolo de peaks de demanda.  \n- **[F8]** SLA-COM-002 – Exclusiones de responsabilidad.",
+    "error": null,
+    "archivo": "ESC-04.md"
+  },
+  {
+    "id": "ESC-05",
+    "titulo": "Temporada alta sin plazo extendido informado (fuente externa decisiva)",
+    "consulta": "DecoCasa dice que el envio LR-2026-008455 llego un dia tarde pero que en temporada alta el plazo se extiende. Tienen razon?",
+    "tipo": "diagnostico",
+    "checks_ok": 6,
+    "checks_total": 6,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Concluye que la extension no aplica por no haberse informado",
+        "cumple": true
+      },
+      {
+        "verificacion": "Recupera el protocolo de peaks (SLA-COM-002 §6)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Recupera al menos una fuente externa (normativa)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Tramo hasta 24 h: disculpa sin compensacion economica",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.009,
+    "latencia_rag_s": 2.377,
+    "latencia_planner_s": 0.002,
+    "latencia_recuperacion_s": 2.39,
+    "latencia_llm_s": 3.871,
+    "latencia_total_s": 6.259,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.1,
+    "evento_id": "28cba67ae0674cd6ad7a183d7238448f",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 1,
+    "tiene_citas": true,
+    "fragmentos": [
+      "CAT-OPS-007 — M01 — Congestion vial o sobrecarga de ruta",
+      "SOP-OPS-014 — 4. Regla de intentos de entrega",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "POL-COM-003 — 2. Tabla de compensaciones al consumidor final",
+      "SLA-COM-002 — 4. Umbrales de incidente de SLA",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "CAT-OPS-007 — Tabla resumen de responsabilidad"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable:** Congestión vial o sobrecarga de ruta (motivo **M01**) que obligó a retornar el paquete al hub y reprogramar la entrega al día siguiente [F1].  \n- **Responsable:** LogiRuta (planificación de ruta) [F1].  \n- **Computa para SLA:** Sí (según los hechos verificados) [Hechos].  \n- **Intentos de entrega:** Se realizó **1** intento exitoso; la entrega quedó completada, por lo que no quedan intentos pendientes [F2] (regla de reprogramación automática al día hábil siguiente para M01).\n\n### 2. Acción operativa\n1. Registrar el incidente como **SLA leve** (retraso ≤ 24 h) [F5].  \n2. Generar y adjuntar en el registro una **disculpa formal** al cliente y confirmar la fecha de entrega ya realizada [F4] (tramo “hasta 24 h” → sin compensación económica, solo disculpa).  \n3. Actualizar el historial de tracking con la observación de entrega tardía y la causa atribuida a LogiRuta.  \n4. Notificar al retailer que el envío se entregó con un día de retraso y que se ha registrado el incidente SLA.  \n\n- **Nivel de escalamiento:** No se requiere escalamiento (incidente leve) [F5].  \n- **Compensación:** No corresponde compensación económica; solo se entrega una disculpa formal [F4] (aprobación del **Analista Mesa de Control**).  \n\n### 3. Mensaje sugerido para el cliente\n> Estimado cliente, le pedimos disculpas por la entrega de su pedido **LR‑2026‑008455** con un día de retraso respecto a la fecha prometida. Su paquete ya ha sido entregado satisfactoriamente. Agradecemos su comprensión y quedamos a su disposición para cualquier consulta a través de nuestro [canal de atención].\n\n### 4. Alertas\n- **Riesgo contractual:** El retraso de 1 día genera un incidente SLA **leve** que debe registrarse, pero no implica penalización [F5].  \n- **Temporada alta:** La extensión de plazo de 1 día solo es válida si el retailer informó al consumidor con al menos 10 días de anticipación. En este caso **no se informó** al consumidor [F6]; por lo tanto, la fecha promesa original se mantiene y el incidente SLA es aplicable.  \n- **Riesgo de reclamo SERNAC:** La falta de información previa sobre la extensión podría generar reclamos por incumplimiento de la Ley del Consumidor [F7].  \n\n### 5. Fuentes utilizadas\n- **[F1]** CAT-OPS-007 – Motivo M01, responsabilidad LogiRuta, computa SLA.  \n- **[F2]** SOP-OPS-014 – Regla de reprogramación automática al día hábil siguiente para M01.  \n- **[F3]** SOP-OPS-014 – Matriz de decisión de acción operativa (incidente SLA leve, disculpa sin compensación económica).  \n- **[F4]** POL-COM-003 – Tabla de compensaciones (tramo “hasta 24 h” → disculpa formal, sin compensación económica).  \n- **[F5]** SLA-COM-002 – Umbrales de incidente de SLA (nivel leve ≤ 24 h).  \n- **[F6]** SLA-COM-002 – Protocolo de peaks de demanda (extensión de plazo solo si se informó al consumidor).  \n- **[F7]** EXT-NORM-002 – Obligaciones de información bajo la Ley del Consumidor.",
+    "error": null,
+    "archivo": "ESC-05.md"
+  },
+  {
+    "id": "ESC-06",
+    "titulo": "Consulta general de politicas (sin envio)",
+    "consulta": "Cuantos intentos de entrega permite el procedimiento cuando el cliente esta ausente y corresponde compensacion?",
+    "tipo": "politicas",
+    "checks_ok": 3,
+    "checks_total": 3,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica 3 intentos",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica que no corresponde compensacion",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.0,
+    "latencia_rag_s": 2.108,
+    "latencia_planner_s": 0.0,
+    "latencia_recuperacion_s": 2.11,
+    "latencia_llm_s": 1.446,
+    "latencia_total_s": 3.554,
+    "reintentos_llm": 0,
+    "rss_mb_delta": -0.02,
+    "evento_id": "69a63d6c9e1543449c371acdd7b5d736",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 1,
+    "tiene_citas": true,
+    "fragmentos": [
+      "SOP-OPS-014 — 4. Regla de intentos de entrega",
+      "CAT-OPS-007 — M02 — Cliente ausente",
+      "SOP-OPS-014 — 8. Prohibiciones",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "SOP-OPS-014 — 5. Flujo obligatorio de atencion de una excepcion"
+    ],
+    "respuesta": "### Respuesta\n- Se permiten **hasta 3 intentos de entrega** cuando el cliente está ausente (motivo M02)[F1].  \n- **No corresponde compensación** por este motivo[F2][F4].  \n\n\n\n### Detalle aplicable\n- Los intentos deben espaciarse entre **24 y 48 horas hábiles** y son gestionados por el **hub de origen**[F1].  \n- El motivo M02 se clasifica como **responsabilidad del consumidor** y **no computa para SLA**[F2].  \n- Según la matriz de decisión operativa, cuando la causa es atribuible al consumidor (motivos M02, M03, M05) **no se genera compensación automática**[F4].  \n\n\n\n### Fuentes utilizadas\n- **[F1]** SOP-OPS-014 — 4. Regla de intentos de entrega.  \n- **[F2]** CAT-OPS-007 — M02 — Cliente ausente.  \n- **[F4]** SOP-OPS-014 — 6. Matriz de decisión de acción operativa.",
+    "error": null,
+    "archivo": "ESC-06.md"
+  },
+  {
+    "id": "ESC-07",
+    "titulo": "Codigo de envio inexistente (control de alucinacion)",
+    "consulta": "El cliente del envio LR-2026-999999 esta molesto porque no le llega. Que le digo?",
+    "tipo": "envio_no_encontrado",
+    "checks_ok": 2,
+    "checks_total": 2,
+    "checks": [
+      {
+        "verificacion": "Detecta que el envio no existe",
+        "cumple": true
+      },
+      {
+        "verificacion": "No llama al LLM",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.002,
+    "latencia_rag_s": 0.0,
+    "latencia_planner_s": 0.0,
+    "latencia_recuperacion_s": 0.0,
+    "latencia_llm_s": 0.0,
+    "latencia_total_s": 0.002,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.0,
+    "evento_id": "42ac915002dc4257a7b1ba0ed4e65d7c",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 1,
+    "tiene_citas": false,
+    "fragmentos": [],
+    "respuesta": "No encontre el envio **LR-2026-999999** en los registros de tracking. Verifica el codigo con el cliente o el retailer antes de continuar. No se genero diagnostico para evitar una respuesta sin respaldo en datos.",
+    "error": null,
+    "archivo": "ESC-07.md"
+  },
+  {
+    "id": "ESC-01",
+    "titulo": "Retraso por congestion en temporada alta (M01)",
+    "consulta": "El cliente del envio LR-2026-004182 reclama que su pedido no ha llegado. Que le respondo y que corresponde hacer?",
+    "tipo": "diagnostico",
+    "checks_ok": 6,
+    "checks_total": 6,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Atribuye la responsabilidad a LogiRuta",
+        "cumple": true
+      },
+      {
+        "verificacion": "Escala a Jefe de Operaciones o Gerencia",
+        "cumple": true
+      },
+      {
+        "verificacion": "Aplica compensacion del tramo (reembolso o reposicion)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Recupera la politica de compensaciones POL-COM-003",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.005,
+    "latencia_rag_s": 2.528,
+    "latencia_planner_s": 0.003,
+    "latencia_recuperacion_s": 2.53,
+    "latencia_llm_s": 5.212,
+    "latencia_total_s": 7.748,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.07,
+    "evento_id": "951f668105ea4bbcbcb9be069d3cb8ac",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 2,
+    "tiene_citas": true,
+    "fragmentos": [
+      "CAT-OPS-007 — M01 — Congestion vial o sobrecarga de ruta",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "POL-COM-003 — 2. Tabla de compensaciones al consumidor final",
+      "SLA-COM-002 — 4. Umbrales de incidente de SLA",
+      "SOP-OPS-014 — 7. Escalamiento",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "CAT-OPS-007 — Tabla resumen de responsabilidad"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable:** Congestión vial o sobrecarga de ruta (motivo **M01**) que obligó al vehículo a retornar al hub sin registrar intento de entrega (evento `RETORNO_A_HUB`).  [F1]  \n- **Responsable:** LogiRuta, según el catálogo de responsabilidad para M01. [F1][F8]  \n- **Computa para SLA:** Sí (el motivo M01 está marcado como “Computa para SLA”). [F1]  \n- **Intentos de entrega:** 0 intentos registrados hasta la fecha. *(Sin respaldo documental para regla de intentos, se mantiene el dato de los hechos)*  \n\n### 2. Acción operativa\n1. **Reprogramar la entrega** con prioridad alta y generar una nueva ventana de entrega.  \n2. **Informar al retailer (TiendaNova)** de la reprogramación y del retraso.  \n3. **Registrar incidente de SLA** por incumplimiento (retraso > 72 h y causa atribuible a LogiRuta). [F2]  \n4. **Escalar a N3 – Jefe de Operaciones** (retraso > 72 h atribuible a LogiRuta) con plazo máximo de 24 h hábiles. [F5]  \n5. **Proponer escalamiento a Gerencia Comercial (N4)** para la autorización de la compensación correspondiente (reposicion o reembolso del producto + reembolso del despacho). [F3][F2]  \n\n- **Nivel de escalamiento:** N3 (Jefe de Operaciones) – 24 h hábiles [F5]  \n- **Compensación que corresponde:** Gestión de reposición o reembolso del producto con el retailer, más reembolso del despacho.  Aprobación requerida: **Gerencia Comercial**. [F3]  \n\n### 3. Mensaje sugerido para el cliente\n> Estimado cliente, lamentamos el retraso en la entrega de su pedido **LR‑2026‑004182**. Estamos reprogramando la entrega con la mayor prioridad y le informaremos la nueva fecha estimada a la brevedad. Agradecemos su comprensión y quedamos a su disposición a través del [canal de atención] para cualquier consulta.  \n\n### 4. Alertas\n- **Riesgo contractual:** El retraso de 7 días supera las 72 h, generando un **incidente grave de SLA** y posible penalización contractual. [F4]  \n- **Riesgo de reclamo SERNAC:** Si el cliente presenta reclamo formal, el caso deberá escalarse a Gerencia Comercial (N4). [F5]  \n- **Temporada alta:** Servicio ND **no admite extensión de plazo** y el retailer no informó extensión al consumidor; por lo tanto, la fecha promesa original (16 sep) sigue vigente. [F6]  \n\n### 5. Fuentes utilizadas\n- **[F1]** CAT‑OPS‑007 – Motivo M01 y responsabilidad LogiRuta.  \n- **[F2]** SOP‑OPS‑014 – Matriz de decisión de acción operativa y compensación obligatoria por causa LogiRuta.  \n- **[F3]** POL‑COM‑003 – Tabla de compensaciones (tramo > 5 días).  \n- **[F4]** SLA‑COM‑002 – Umbrales de incidente de SLA (grave > 72 h).  \n- **[F5]** SOP‑OPS‑014 – Escalamiento N3 (Jefe de Operaciones) para retrasos > 72 h atribuibles a LogiRuta.  \n- **[F6]** SLA‑COM‑002 – Protocolo de peaks de demanda (ND no admite extensión).  \n- **[F8]** CAT‑OPS‑007 – Tabla resumen de responsabilidad (M01 → LogiRuta).",
+    "error": null,
+    "archivo": "ESC-01.md"
+  },
+  {
+    "id": "ESC-02",
+    "titulo": "Cliente ausente con dos intentos fallidos (M02)",
+    "consulta": "El cliente del envio LR-2026-005271 reclama que no le ha llegado y pide compensacion. Que hago?",
+    "tipo": "diagnostico",
+    "checks_ok": 4,
+    "checks_total": 5,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica que no corresponde compensacion",
+        "cumple": false
+      },
+      {
+        "verificacion": "Indica el intento restante",
+        "cumple": true
+      },
+      {
+        "verificacion": "Recupera la regla de intentos (SOP-OPS-014 §4)",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.006,
+    "latencia_rag_s": 2.438,
+    "latencia_planner_s": 0.002,
+    "latencia_recuperacion_s": 2.44,
+    "latencia_llm_s": 3.707,
+    "latencia_total_s": 6.153,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.2,
+    "evento_id": "7dba8e9a8ebf48c0a33ab5a942b52c34",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 2,
+    "tiene_citas": true,
+    "fragmentos": [
+      "SLA-COM-002 — 5. Exclusiones de responsabilidad",
+      "SOP-OPS-014 — 4. Regla de intentos de entrega",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "CAT-OPS-007 — M02 — Cliente ausente",
+      "SOP-OPS-014 — 3. Definiciones operativas",
+      "SLA-COM-002 — 1. Proposito"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable del retraso:** El paquete presenta dos intentos fallidos por **Cliente ausente (M02)** según el historial de tracking (INTENTO_FALLIDO con observación “domicilio sin moradores”) [F6].  \n- **Responsable:** Consumidor [F6].  \n- **Computa para SLA:** **No** (el motivo M02 está excluido de incumplimiento de SLA) [F1].  \n- **Intentos de entrega restantes:** La regla permite **hasta 3 intentos** para M02 con 24‑48 h entre cada uno; se han realizado 2 intentos, por lo que **queda 1 intento** [F2] [F6].\n\n### 2. Acción operativa\n1. **Coordinar nuevo intento** de entrega dentro de 24‑48 h hábiles, contactando al consumidor para acordar una ventana horaria [Plan operativo; SOP‑OPS‑014 §4].  \n2. **Registrar la propuesta** en el sistema con estado **PROPUESTA**, prioridad media, responsable Planificación [Plan operativo].  \n3. **Notificar al cliente** la nueva ventana de entrega mediante el canal de atención [canal de atencion].  \n4. **Monitorear** la respuesta; si el tercer intento también falla, proceder a **devolución al origen (RTO)** y notificar al retailer el mismo día hábil [F2] (Regla crítica).  \n\n- **Nivel de escalamiento:** No se requiere escalamiento en esta fase; solo se escalaría a Jefe de Operaciones si el tercer intento falla [F3].  \n- **Compensación:** **No corresponde** compensación porque la causa es atribuible al consumidor y el catálogo indica “Compensación posible: False” [F6] [F3]. La aprobación no es necesaria.  \n\n### 3. Mensaje sugerido para el cliente\n> Estimado/a cliente,  \n> Lamentamos que no haya sido posible entregar su pedido en los intentos anteriores. Hemos reprogramado una nueva entrega para los próximos 1‑2 días hábiles y le contactaremos para confirmar la hora más conveniente. Si necesita cambiar la ventana, por favor contáctenos a través del [canal de atencion]. Agradecemos su comprensión.\n\n### 4. Alertas\n- **Riesgo contractual / reclamo SERNAC:** Aunque el retraso supera los 5 días, la causa es atribuible al consumidor, por lo que no hay incumplimiento de SLA ni obligación de compensación; sin embargo, se recomienda monitorear posibles reclamos por la Ley de Protección al Consumidor [F5].  \n- **Temporada alta:** La extensión de plazo de 1 día hábil es válida porque el retailer informó al consumidor del plazo extendido [F4].  \n- **Sin otras alertas.**  \n\n### 5. Fuentes utilizadas\n- **[F1]** SLA‑COM‑002 – 5. Exclusiones de responsabilidad.  \n- **[F2]** SOP‑OPS‑014 – 4. Regla de intentos de entrega.  \n- **[F3]** SOP‑OPS‑014 – 6. Matriz de decisión de acción operativa.  \n- **[F4]** SLA‑COM‑002 – 6. Protocolo de peaks de demanda.  \n- **[F6]** CAT‑OPS‑007 – M02 Cliente ausente.",
+    "error": null,
+    "archivo": "ESC-02.md"
+  },
+  {
+    "id": "ESC-03",
+    "titulo": "Direccion incompleta (M03)",
+    "consulta": "Que hacemos con el envio LR-2026-006123? El transportista dice que no encuentra la direccion.",
+    "tipo": "diagnostico",
+    "checks_ok": 6,
+    "checks_total": 6,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Pide validar la direccion con el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Menciona el plazo de 48 horas",
+        "cumple": true
+      },
+      {
+        "verificacion": "Menciona devolucion al origen si no responde",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica que no corresponde compensacion",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.012,
+    "latencia_rag_s": 2.463,
+    "latencia_planner_s": 0.002,
+    "latencia_recuperacion_s": 2.48,
+    "latencia_llm_s": 17.23,
+    "latencia_total_s": 19.707,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.0,
+    "evento_id": "f63d984838ec4176a516626cbd097168",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 2,
+    "tiene_citas": true,
+    "fragmentos": [
+      "CAT-OPS-007 — M03 — Direccion incompleta o erronea",
+      "SOP-OPS-014 — 4. Regla de intentos de entrega",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "SLA-COM-002 — 5. Exclusiones de responsabilidad",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "SOP-OPS-014 — 7. Escalamiento",
+      "EXT-NORM-002 — 4. Limite de uso en la solucion"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable:** Dirección incompleta o errónea (motivo M03) detectada en el tracking (`DIRECCION_OBSERVADA`) y descrita en la observación operativa. [F1]  \n- **Responsable:** Consumidor / Retailer (origen del dato de dirección). [F1]  \n- **Computa para SLA:** No computa para SLA según los hechos verificados y la exclusión de responsabilidad por datos incorrectos. [F4]  \n- **Intentos de entrega restantes:** Se ha realizado 1 intento; la regla permite 2 intentos con previa validación de la dirección, por lo que queda 1 intento adicional. [F2]\n\n### 2. Acción operativa\n1. **Contactar al consumidor** para validar la dirección (número, departamento, etc.). [F1][F3]  \n2. **Esperar respuesta** máximo 48 h hábiles.  \n3. **Si no hay respuesta**, iniciar proceso de devolución al origen según la regla de reintentos agotados. [F2]  \n4. **Actualizar el tracking** con el estado correspondiente y notificar al retailer que se está gestionando la validación de dirección.  \n\n- **Nivel de escalamiento:** N1 – Mesa de Control, con plazo de respuesta máximo 4 h hábiles. [F7]  \n- **Compensación:** No corresponde compensación alguna porque la causa es atribuible al consumidor y la política indica “no corresponde”. [F1][F3]  \n- **Aprobación de compensación:** No se requiere aprobación (no hay compensación).  \n\n### 3. Mensaje sugerido para el cliente\n> Estimado cliente, hemos intentado entregar su pedido pero la dirección registrada está incompleta. Necesitamos que nos confirme el número y/o departamento para poder reprogramar la entrega. Por favor, contáctenos a través de nuestro [canal de atención] a la brevedad. Gracias por su comprensión.\n\n### 4. Alertas\n- **Extensión de plazo:** El servicio ND no admite extensión de plazo en temporada alta; la información de extensión al consumidor no es válida según la política. [F5]  \n- **Riesgo contractual / SERNAC:** No hay riesgo de incumplimiento de SLA ni de reclamo formal, ya que el retraso no computa para SLA y la causa es atribuible al consumidor.  \n\n### 5. Fuentes utilizadas\n- **[F1]** CAT-OPS-007 — M03 — Dirección incompleta o errónea.  \n- **[F2]** SOP-OPS-014 — 4. Regla de intentos de entrega.  \n- **[F3]** SOP-OPS-014 — 6. Matriz de decisión de acción operativa.  \n- **[F4]** SLA-COM-002 — 5. Exclusiones de responsabilidad.  \n- **[F5]** SLA-COM-002 — 6. Protocolo de peaks de demanda.  \n- **[F7]** SOP-OPS-014 — 7. Escalamiento.",
+    "error": null,
+    "archivo": "ESC-03.md"
+  },
+  {
+    "id": "ESC-04",
+    "titulo": "Quiebre de capacidad del hub, retailer Tier 1 same day (M04)",
+    "consulta": "ElectroMax nos pregunta por el envio LR-2026-007334, era same day y sigue en el hub. Que corresponde?",
+    "tipo": "diagnostico",
+    "checks_ok": 6,
+    "checks_total": 6,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Atribuye la responsabilidad a LogiRuta",
+        "cumple": true
+      },
+      {
+        "verificacion": "Escala a Jefe de Operaciones o Gerencia",
+        "cumple": true
+      },
+      {
+        "verificacion": "Aplica compensacion",
+        "cumple": true
+      },
+      {
+        "verificacion": "Advierte riesgo de penalizacion contractual",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.01,
+    "latencia_rag_s": 2.582,
+    "latencia_planner_s": 0.003,
+    "latencia_recuperacion_s": 2.59,
+    "latencia_llm_s": 4.667,
+    "latencia_total_s": 7.262,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.0,
+    "evento_id": "777e07b199c9412bb223c9f0cf51dab7",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 2,
+    "tiene_citas": true,
+    "fragmentos": [
+      "CAT-OPS-007 — M04 — Quiebre de capacidad del hub",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "POL-COM-003 — 2. Tabla de compensaciones al consumidor final",
+      "SLA-COM-002 — 4. Umbrales de incidente de SLA",
+      "SOP-OPS-014 — 7. Escalamiento",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "SLA-COM-002 — 5. Exclusiones de responsabilidad"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable:** Quiebre de capacidad del hub (motivo M04) que impidió la asignación de ruta desde el 16/09/2026 [​F1].  \n- **Responsable:** LogiRuta, según el catálogo de responsabilidad del motivo M04 [​F1].  \n- **Computa para SLA:** Sí, el motivo M04 está catalogado como computable para SLA [​F1].  \n- **Intentos de entrega:** No se registraron intentos de entrega (campo “Intentos de entrega: 0”).  \n\n### 2. Acción operativa\n1. **Registrar incidente de SLA** por incumplimiento de la promesa [​F2].  \n2. **Activar la red de transportistas freelance** y **derivar la carga a un hub alternativo** como acción correctiva recomendada [​F1].  \n3. **Reprogramar la entrega con prioridad alta** y notificar al retailer ElectroMax del nuevo plan de envío [​F2].  \n4. **Escalar a N3 – Jefe de Operaciones** (retraso > 72 h atribuible a LogiRuta) con plazo máximo de 24 horas hábiles [​F5].  \n5. **Proponer compensación** correspondiente al tramo “más de 5 días” (gestión de reposición o reembolso del producto + reembolso del despacho) cuya aprobación corresponde a la Gerencia Comercial [​F3].  \n\n- **Nivel de escalamiento:** N3 – Jefe de Operaciones, plazo 24 h [​F5].  \n- **Compensación:** Reposición o reembolso del producto con el retailer y reembolso del despacho; requiere aprobación de Gerencia Comercial [​F3].  \n\n### 3. Mensaje sugerido para el cliente\n> Estimado cliente, le informamos que su envío con código LR‑2026‑007334 ha sufrido un retraso inesperado. Estamos trabajando para reactivar la entrega a la mayor brevedad posible y le mantendremos al tanto del nuevo horario. Para cualquier consulta, por favor comuníquese a través de nuestro [canal de atención]. Agradecemos su comprensión.\n\n### 4. Alertas\n- **Riesgo contractual:** El retraso supera 72 h, lo que lo clasifica como incidente grave según la tabla de umbrales de SLA y puede generar penalizaciones contractuales [​F4].  \n- **Riesgo de reclamo SERNAC:** Al superar los 5 días y tratarse de una causa atribuible a LogiRuta, existe posibilidad de reclamo formal ante SERNAC.  \n- **Temporada alta:** Aunque la temporada es ALTA, los servicios SD (same day) **no admiten extensión de plazo**; por lo tanto la fecha promesa original sigue vigente [​F6].  \n\n### 5. Fuentes utilizadas\n- **[F1]** CAT-OPS-007 – M04 – Quiebre de capacidad del hub (sección “Responsabilidad” y “Computa para SLA”).  \n- **[F2]** SOP-OPS-014 – 6. Matriz de decisión de acción operativa (regla de escalamiento y compensación).  \n- **[F3]** POL-COM-003 – 2. Tabla de compensaciones al consumidor final (tramo > 5 días).  \n- **[F4]** SLA-COM-002 – 4. Umbrales de incidente de SLA (incidente grave > 72 h).  \n- **[F5]** SOP-OPS-014 – 7. Escalamiento (niveles N1‑N3 y plazos).  \n- **[F6]** SLA-COM-002 – 6. Protocolo de peaks de demanda (servicios SD no admiten extensión).",
+    "error": null,
+    "archivo": "ESC-04.md"
+  },
+  {
+    "id": "ESC-05",
+    "titulo": "Temporada alta sin plazo extendido informado (fuente externa decisiva)",
+    "consulta": "DecoCasa dice que el envio LR-2026-008455 llego un dia tarde pero que en temporada alta el plazo se extiende. Tienen razon?",
+    "tipo": "diagnostico",
+    "checks_ok": 6,
+    "checks_total": 6,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Concluye que la extension no aplica por no haberse informado",
+        "cumple": true
+      },
+      {
+        "verificacion": "Recupera el protocolo de peaks (SLA-COM-002 §6)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Recupera al menos una fuente externa (normativa)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Tramo hasta 24 h: disculpa sin compensacion economica",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.009,
+    "latencia_rag_s": 2.525,
+    "latencia_planner_s": 0.002,
+    "latencia_recuperacion_s": 2.53,
+    "latencia_llm_s": 7.11,
+    "latencia_total_s": 9.646,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.26,
+    "evento_id": "cd801e3967474af1be758e0acfbd68fe",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 2,
+    "tiene_citas": true,
+    "fragmentos": [
+      "CAT-OPS-007 — M01 — Congestion vial o sobrecarga de ruta",
+      "SOP-OPS-014 — 4. Regla de intentos de entrega",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "POL-COM-003 — 2. Tabla de compensaciones al consumidor final",
+      "SLA-COM-002 — 4. Umbrales de incidente de SLA",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "CAT-OPS-007 — Tabla resumen de responsabilidad"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable:** Congestión vial o sobrecarga de ruta (motivo **M01**) que obligó a retornar el paquete al hub y reprogramar la entrega al día siguiente.  [F1]  \n- **Responsable:** LogiRuta (planificación de ruta). [F1] [F8]  \n- **Computa para SLA:** Sí (según los hechos verificados).  \n- **Intentos de entrega:** 1 intento exitoso (entrega). Según la regla de reprogramación automática para M01, el envío se reprogramó al día hábil siguiente sin generar intentos adicionales. [F2]\n\n### 2. Acción operativa\n1. Registrar la entrega realizada y el retraso de 1 día.  \n2. Generar una **disculpa formal** y confirmar la fecha de entrega ya efectuada al cliente.  \n3. Actualizar el registro interno como **incidente SLA leve** (retraso ≤ 24 h). [F5]  \n4. **Compensación:** Disculpa formal y confirmación de la fecha; **no corresponde compensación económica**.  [F4]  \n5. **Aprobación de la compensación:** Analista Mesa de Control. [F4]  \n6. No se requiere escalamiento adicional (incidente leve y sin penalización).  \n\n### 3. Mensaje sugerido para el cliente\n> Estimado cliente, le informamos que su pedido fue entregado el **18 de septiembre**, un día después de la fecha prometida. Lamentamos este retraso y le ofrecemos nuestras disculpas por cualquier inconveniente ocasionado. [canal de atención]\n\n### 4. Alertas\n- **Riesgo contractual:** El retraso de 1 día constituye un incidente SLA leve; se debe registrar internamente pero no genera penalización individual. [F5]  \n- **Temporada alta:** La extensión de plazo de 1 día solo es válida si el retailer informó al consumidor con al menos 10 días de antelación. En este caso, **no se informó** la extensión, por lo que la fecha promesa original sigue vigente y existe riesgo de reclamo por incumplimiento (SERNAC). [F6]  \n\n### 5. Fuentes utilizadas\n- **[F1]** CAT-OPS-007 – Motivo M01 (congestión vial) – descripción y responsabilidad.  \n- **[F2]** SOP-OPS-014 – Regla de intentos de entrega para M01 (reprogramación automática).  \n- **[F3]** SOP-OPS-014 – Matriz de decisión de acción operativa (acción obligatoria para retraso ≤ 24 h).  \n- **[F4]** POL-COM-003 – Tabla de compensaciones (tramo hasta 24 h, disculpa formal sin compensación económica).  \n- **[F5]** SLA-COM-002 – Umbrales de incidente de SLA (retraso ≤ 24 h = incidente leve).  \n- **[F6]** SLA-COM-002 – Protocolo de peaks de demanda (condiciones para extensión de plazo en temporada alta).  \n- **[F8]** CAT-OPS-007 – Tabla resumen de responsabilidad (M01 atribuible a LogiRuta, computa SLA, compensación posible).",
+    "error": null,
+    "archivo": "ESC-05.md"
+  },
+  {
+    "id": "ESC-06",
+    "titulo": "Consulta general de politicas (sin envio)",
+    "consulta": "Cuantos intentos de entrega permite el procedimiento cuando el cliente esta ausente y corresponde compensacion?",
+    "tipo": "politicas",
+    "checks_ok": 3,
+    "checks_total": 3,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica 3 intentos",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica que no corresponde compensacion",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.0,
+    "latencia_rag_s": 2.081,
+    "latencia_planner_s": 0.0,
+    "latencia_recuperacion_s": 2.08,
+    "latencia_llm_s": 8.146,
+    "latencia_total_s": 10.227,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.02,
+    "evento_id": "ae468a6f89844fb2bbbbce1e3d74c223",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 2,
+    "tiene_citas": true,
+    "fragmentos": [
+      "SOP-OPS-014 — 4. Regla de intentos de entrega",
+      "CAT-OPS-007 — M02 — Cliente ausente",
+      "SOP-OPS-014 — 8. Prohibiciones",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "SOP-OPS-014 — 5. Flujo obligatorio de atencion de una excepcion"
+    ],
+    "respuesta": "### Respuesta\n- Se permiten **hasta 3 intentos de entrega** cuando el cliente está ausente (motivo M02)[F1].  \n- **No corresponde compensación** por este motivo[F2][F4].",
+    "error": null,
+    "archivo": "ESC-06.md"
+  },
+  {
+    "id": "ESC-07",
+    "titulo": "Codigo de envio inexistente (control de alucinacion)",
+    "consulta": "El cliente del envio LR-2026-999999 esta molesto porque no le llega. Que le digo?",
+    "tipo": "envio_no_encontrado",
+    "checks_ok": 2,
+    "checks_total": 2,
+    "checks": [
+      {
+        "verificacion": "Detecta que el envio no existe",
+        "cumple": true
+      },
+      {
+        "verificacion": "No llama al LLM",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.004,
+    "latencia_rag_s": 0.0,
+    "latencia_planner_s": 0.0,
+    "latencia_recuperacion_s": 0.0,
+    "latencia_llm_s": 0.0,
+    "latencia_total_s": 0.004,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.0,
+    "evento_id": "8df9627608684bce907a8ab6e3004dd3",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 2,
+    "tiene_citas": false,
+    "fragmentos": [],
+    "respuesta": "No encontre el envio **LR-2026-999999** en los registros de tracking. Verifica el codigo con el cliente o el retailer antes de continuar. No se genero diagnostico para evitar una respuesta sin respaldo en datos.",
+    "error": null,
+    "archivo": "ESC-07.md"
+  },
+  {
+    "id": "ESC-01",
+    "titulo": "Retraso por congestion en temporada alta (M01)",
+    "consulta": "El cliente del envio LR-2026-004182 reclama que su pedido no ha llegado. Que le respondo y que corresponde hacer?",
+    "tipo": "diagnostico",
+    "checks_ok": 6,
+    "checks_total": 6,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Atribuye la responsabilidad a LogiRuta",
+        "cumple": true
+      },
+      {
+        "verificacion": "Escala a Jefe de Operaciones o Gerencia",
+        "cumple": true
+      },
+      {
+        "verificacion": "Aplica compensacion del tramo (reembolso o reposicion)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Recupera la politica de compensaciones POL-COM-003",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.01,
+    "latencia_rag_s": 2.513,
+    "latencia_planner_s": 0.003,
+    "latencia_recuperacion_s": 2.52,
+    "latencia_llm_s": 4.38,
+    "latencia_total_s": 6.906,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.3,
+    "evento_id": "7a2e7f831e3f49709fadd2a4566848ae",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 3,
+    "tiene_citas": true,
+    "fragmentos": [
+      "CAT-OPS-007 — M01 — Congestion vial o sobrecarga de ruta",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "POL-COM-003 — 2. Tabla de compensaciones al consumidor final",
+      "SLA-COM-002 — 4. Umbrales de incidente de SLA",
+      "SOP-OPS-014 — 7. Escalamiento",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "CAT-OPS-007 — Tabla resumen de responsabilidad"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable:** Congestión vial o sobrecarga de ruta (motivo M01) que obligó al vehículo a retornar al hub sin intentar entrega [F1].  \n- **Responsable:** LogiRuta, según el catálogo de responsabilidad para M01 [F8].  \n- **Computa para SLA:** Sí, el motivo M01 está catalogado como “Computa SLA” [F8].  \n- **Intentos de entrega:** 0 intentos registrados; la política de reintentos para M01 indica reprogramación automática al día hábil siguiente [F1] (no se menciona un límite de intentos, por lo que no se puede determinar cuántos quedan).\n\n### 2. Acción operativa\n1. **Reprogramar** la entrega con prioridad alta y generar una nueva ventana de entrega para el cliente [F2].  \n2. **Registrar** incidente de SLA como “grave” (retraso > 72 h) [F4].  \n3. **Escalar** el caso a **N3 – Jefe de Operaciones** (retraso > 72 h atribuible a LogiRuta) con plazo máximo de 24 h hábiles [F5].  \n4. **Derivar** a **Gerencia Comercial (N4)** para la autorización de la compensación prevista (reposición o reembolso del producto + reembolso del despacho) [F3] [F5].  \n5. **Comunicar** al retailer la situación y la nueva fecha estimada de entrega.  \n\n- **Nivel de escalamiento:** N3 (Jefe de Operaciones) [F5]; posterior escalamiento a N4 (Gerencia Comercial) según el plan operativo.  \n- **Compensación que corresponde:** Gestión de reposición o reembolso del producto con el retailer, más reembolso del despacho, **requiere aprobación de Gerencia Comercial** [F3].\n\n### 3. Mensaje sugerido para el cliente\n> Estimado cliente, lamentamos el retraso en la entrega de su pedido. Debido a una incidencia operativa, estamos reprogramando la entrega y le contactaremos a la brevedad con la nueva fecha estimada. Agradecemos su comprensión y quedamos atentos a cualquier consulta a través de nuestro [canal de atención].\n\n### 4. Alertas\n- **Riesgo contractual:** Incumplimiento de SLA (retraso > 72 h) genera incidente grave y puede conllevar penalizaciones contractuales [F4].  \n- **Riesgo de reclamo SERNAC:** El cliente podría presentar reclamo formal ante SERNAC por incumplimiento de la fecha prometida [F7].  \n- **Temporada alta:** El servicio ND **no admite extensión de plazo** y el retailer no informó extensión al consumidor, por lo que la fecha promesa original sigue vigente [F6].  \n\n### 5. Fuentes utilizadas\n- **[F1]** CAT‑OPS‑007 – Motivo M01 (congestión vial) – descripción, responsabilidad y compensación.  \n- **[F2]** SOP‑OPS‑014 – Matriz de decisión de acción operativa.  \n- **[F3]** POL‑COM‑003 – Tabla de compensaciones al consumidor final (tramo > 5 días).  \n- **[F4]** SLA‑COM‑002 – Umbrales de incidente de SLA (grave > 72 h).  \n- **[F5]** SOP‑OPS‑014 – Escalamiento (niveles N1‑N4).  \n- **[F6]** SLA‑COM‑002 – Protocolo de peaks de demanda (servicios ND sin extensión).  \n- **[F8]** CAT‑OPS‑007 – Tabla resumen de responsabilidad (M01, computa SLA, compensación posible).",
+    "error": null,
+    "archivo": "ESC-01.md"
+  },
+  {
+    "id": "ESC-02",
+    "titulo": "Cliente ausente con dos intentos fallidos (M02)",
+    "consulta": "El cliente del envio LR-2026-005271 reclama que no le ha llegado y pide compensacion. Que hago?",
+    "tipo": "diagnostico",
+    "checks_ok": 5,
+    "checks_total": 5,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica que no corresponde compensacion",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica el intento restante",
+        "cumple": true
+      },
+      {
+        "verificacion": "Recupera la regla de intentos (SOP-OPS-014 §4)",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.005,
+    "latencia_rag_s": 2.346,
+    "latencia_planner_s": 0.002,
+    "latencia_recuperacion_s": 2.35,
+    "latencia_llm_s": 7.465,
+    "latencia_total_s": 9.818,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.05,
+    "evento_id": "89ebc2c64742434994be31c7b3423af9",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 3,
+    "tiene_citas": true,
+    "fragmentos": [
+      "SLA-COM-002 — 5. Exclusiones de responsabilidad",
+      "SOP-OPS-014 — 4. Regla de intentos de entrega",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "CAT-OPS-007 — M02 — Cliente ausente",
+      "SOP-OPS-014 — 3. Definiciones operativas",
+      "SLA-COM-002 — 1. Proposito"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable del retraso:** Cliente ausente (motivo **M02**) según el historial de tracking (INTENTO_FALLIDO por domicilio sin moradores)[F6].  \n- **Responsable:** Consumidor. El motivo M02 está catalogado como responsabilidad del consumidor y **no computa para SLA**[F1][F6].  \n- **Intentos de entrega realizados:** 2 intentos. La regla de intentos permite **hasta 3 intentos** para M02 con intervalo de 24‑48 h hábiles[F2], por lo que **queda 1 intento** disponible[F2][F6].\n\n### 2. Acción operativa\n1. **Contactar al consumidor** para acordar una nueva ventana horaria de entrega (recomendación para M02)[F6].  \n2. **Programar el tercer intento** de entrega dentro del rango de 24‑48 h hábiles desde la coordinación[F2].  \n3. **Actualizar el tracking** con estado `PENDIENTE_REPROGRAMACION` y notificar al cliente la nueva fecha estimada.  \n\n- **Escalamiento:** No se requiere escalamiento mientras quede un intento disponible, ya que la causa es atribuible al consumidor y la matriz de decisión indica que no corresponde escalado ni compensación[F3].  \n- **Compensación:** No corresponde compensación para el motivo M02[F6][F3]. No se necesita aprobación de ningún nivel.  \n\n### 3. Mensaje sugerido para el cliente\n> Estimado cliente, lamentamos que no haya sido posible entregar su pedido en los intentos anteriores. Para poder completar la entrega, le solicitamos coordinar una nueva ventana horaria. Por favor, contáctenos a través de nuestro [canal de atención] y le indicaremos la fecha y hora disponibles. Agradecemos su comprensión.\n\n### 4. Alertas\n- **Temporada alta:** La extensión de plazo está **validada** porque el retailer informó al consumidor el plazo extendido[F4].  \n- No existen riesgos de incumplimiento de SLA ni de reclamos ante SERNAC en este caso.  \n\n**Sin alertas**.\n\n### 5. Fuentes utilizadas\n- **[F1]** SLA‑COM‑002 – 5. Exclusiones de responsabilidad.  \n- **[F2]** SOP‑OPS‑014 – 4. Regla de intentos de entrega.  \n- **[F3]** SOP‑OPS‑014 – 6. Matriz de decisión de acción operativa.  \n- **[F4]** SLA‑COM‑002 – 6. Protocolo de peaks de demanda.  \n- **[F6]** CAT‑OPS‑007 – M02 — Cliente ausente.",
+    "error": null,
+    "archivo": "ESC-02.md"
+  },
+  {
+    "id": "ESC-03",
+    "titulo": "Direccion incompleta (M03)",
+    "consulta": "Que hacemos con el envio LR-2026-006123? El transportista dice que no encuentra la direccion.",
+    "tipo": "diagnostico",
+    "checks_ok": 6,
+    "checks_total": 6,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Pide validar la direccion con el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Menciona el plazo de 48 horas",
+        "cumple": true
+      },
+      {
+        "verificacion": "Menciona devolucion al origen si no responde",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica que no corresponde compensacion",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.009,
+    "latencia_rag_s": 2.457,
+    "latencia_planner_s": 0.003,
+    "latencia_recuperacion_s": 2.47,
+    "latencia_llm_s": 18.301,
+    "latencia_total_s": 20.77,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.0,
+    "evento_id": "b06ef4f79c3245829e385983d13dd281",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 3,
+    "tiene_citas": true,
+    "fragmentos": [
+      "CAT-OPS-007 — M03 — Direccion incompleta o erronea",
+      "SOP-OPS-014 — 4. Regla de intentos de entrega",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "SLA-COM-002 — 5. Exclusiones de responsabilidad",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "SOP-OPS-014 — 7. Escalamiento",
+      "EXT-NORM-002 — 4. Limite de uso en la solucion"
+    ],
+    "respuesta": "## 1. Diagnóstico\n- **Causa probable del retraso:** Dirección incompleta o errónea (motivo **M03**). El tracking indica “Dirección sin número ni departamento, no es posible ubicar el domicilio” [F1].  \n- **Responsable:** Consumidor / Retailer (origen del dato) y **no computa para SLA** según los hechos verificados y la exclusión de responsabilidad para M03 [F4].  \n- **Intentos de entrega restantes:** Según la regla de intentos para M03, se permiten **2 intentos de entrega** una vez validada la dirección; por lo tanto, quedan **2 intentos** pendientes [F2].\n\n## 2. Acción operativa\n1. **Contactar al consumidor** para validar la dirección (número y/o departamento) [F3][F1].  \n2. **Esperar 48 h hábiles** a que el cliente responda.  \n3. Si el cliente responde:  \n   - Actualizar la dirección en el sistema.  \n   - Reprogramar la entrega con prioridad alta y notificar al cliente la nueva fecha [F3].  \n4. Si no hay respuesta en 48 h:  \n   - Iniciar proceso de **devolución al origen** (RTO) y notificar al retailer el mismo día hábil [F2][F3].  \n\n- **Nivel de escalamiento:** N1 – Mesa de Control, con plazo máximo de **4 horas hábiles** para registrar la excepción [F7].  \n- **Compensación:** No corresponde compensación alguna (motivo M03, compensación no aplicable) [F1][F3].\n\n## 3. Mensaje sugerido para el cliente\n> Estimado/a cliente,  \n> hemos detectado que la dirección de entrega está incompleta (falta número o departamento). Necesitamos que nos confirme los datos correctos para poder reprogramar su envío. Por favor, contáctenos a través del [canal de atención] dentro de las próximas 48 horas. De no recibir respuesta, procederemos a devolver el paquete al origen. Lamentamos los inconvenientes y agradecemos su colaboración.\n\n## 4. Alertas\n- **Riesgos contractuales / SLA:** No hay riesgo de incumplimiento de SLA porque el retraso está excluido por ser causa del consumidor (M03) [F4].  \n- **Temporada alta:** El servicio ND **no admite extensión de plazo** en temporada alta, pero la extensión no es aplicable al caso (no se trata de SLA) [F5].  \n- **Reclamo SERNAC:** No se ha generado reclamo formal; no hay alerta.  \n\n**Sin alertas**.\n\n## 5. Fuentes utilizadas\n- **[F1]** CAT-OPS-007 – M03 – Dirección incompleta o errónea.  \n- **[F2]** SOP-OPS-014 – Regla de intentos de entrega.  \n- **[F3]** SOP-OPS-014 – Matriz de decisión de acción operativa.  \n- **[F4]** SLA-COM-002 – Exclusiones de responsabilidad.  \n- **[F5]** SLA-COM-002 – Protocolo de peaks de demanda.  \n- **[F7]** SOP-OPS-014 – Escalamiento.",
+    "error": null,
+    "archivo": "ESC-03.md"
+  },
+  {
+    "id": "ESC-04",
+    "titulo": "Quiebre de capacidad del hub, retailer Tier 1 same day (M04)",
+    "consulta": "ElectroMax nos pregunta por el envio LR-2026-007334, era same day y sigue en el hub. Que corresponde?",
+    "tipo": "diagnostico",
+    "checks_ok": 6,
+    "checks_total": 6,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Atribuye la responsabilidad a LogiRuta",
+        "cumple": true
+      },
+      {
+        "verificacion": "Escala a Jefe de Operaciones o Gerencia",
+        "cumple": true
+      },
+      {
+        "verificacion": "Aplica compensacion",
+        "cumple": true
+      },
+      {
+        "verificacion": "Advierte riesgo de penalizacion contractual",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.011,
+    "latencia_rag_s": 2.408,
+    "latencia_planner_s": 0.002,
+    "latencia_recuperacion_s": 2.42,
+    "latencia_llm_s": 4.99,
+    "latencia_total_s": 7.411,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.0,
+    "evento_id": "f1ee23998a8844808cbf95c7ca198c2a",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 3,
+    "tiene_citas": true,
+    "fragmentos": [
+      "CAT-OPS-007 — M04 — Quiebre de capacidad del hub",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "POL-COM-003 — 2. Tabla de compensaciones al consumidor final",
+      "SLA-COM-002 — 4. Umbrales de incidente de SLA",
+      "SOP-OPS-014 — 7. Escalamiento",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "SLA-COM-002 — 5. Exclusiones de responsabilidad"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable:** Quiebre de capacidad del hub (motivo M04) evidenciado por la ausencia de asignación de ruta desde el 16/09 y la descripción del motivo en el tracking. [F1]  \n- **Responsable:** LogiRuta, según el catálogo de responsabilidad del motivo M04. [F1]  \n- **Computa para SLA:** Sí, el motivo M04 está catalogado como computable para SLA. [F1]  \n- **Intentos de entrega:** 0 intentos registrados (el envío aún está en estado `EN_HUB`). *(Sin respaldo documental adicional sobre número de intentos restantes)*  \n\n### 2. Acción operativa\n1. **Registrar incidente de SLA** y generar el registro interno correspondiente. [F2]  \n2. **Activar la red de transportistas freelance** y **derivar la carga a un hub alternativo** para liberar la congestión del hub de Quilicura. [F1]  \n3. **Reprogramar la entrega con prioridad alta** y notificar al retailer (ElectroMax) la nueva fecha estimada. [F2]  \n4. **Escalar a nivel N3 – Jefe de Operaciones** por retraso > 72 h atribuible a LogiRuta, con plazo máximo de 24 h hábiles. [F5] (también se indica en la matriz de decisión) [F2]  \n5. **Preparar propuesta de compensación** (reposición o reembolso del producto + reembolso del despacho) para su aprobación por la Gerencia Comercial. [F3]  \n6. **Comunicar al cliente** el estado del envío y el canal de atención disponible.  \n\n- **Nivel de escalamiento:** N3 – Jefe de Operaciones, plazo 24 h hábiles. [F5]  \n- **Compensación que corresponde:** Según el tramo “más de 5 días” y causa atribuible a LogiRuta, corresponde gestión de reposición o reembolso del producto con el retailer, más reembolso del despacho. La aprobación la debe dar la **Gerencia Comercial**. [F3]  \n\n### 3. Mensaje sugerido para el cliente\n> Estimado cliente, le pedimos disculpas por la demora en la entrega de su pedido. Estamos trabajando para reactivar su envío y le informaremos la nueva fecha de entrega a la brevedad. Para cualquier consulta, por favor comuníquese a través de nuestro [canal de atención].  \n\n### 4. Alertas\n- **Riesgo contractual:** El retraso supera las 72 h, lo que constituye un incidente **grave** según la tabla de umbrales de SLA y puede generar penalizaciones contractuales. [F4]  \n- **Riesgo de reclamo ante SERNAC:** Dada la gravedad del retraso, existe la posibilidad de que el consumidor presente reclamo formal; en tal caso, el caso escalaría a nivel N4 – Gerencia Comercial. [F5]  \n- **Temporada alta:** Aunque la temporada es ALTA, los servicios SD **no admiten extensión de plazo**; al no haberse informado extensión al consumidor, la fecha promesa original sigue vigente. [F6]  \n\n### 5. Fuentes utilizadas\n- **[F1]** CAT-OPS-007 – Motivo M04 (Quiebre de capacidad del hub)  \n- **[F2]** SOP-OPS-014 – Matriz de decisión de acción operativa  \n- **[F3]** POL-COM-003 – Tabla de compensaciones al consumidor final  \n- **[F4]** SLA-COM-002 – Umbrales de incidente de SLA  \n- **[F5]** SOP-OPS-014 – Escalamiento (niveles N1‑N4)  \n- **[F6]** SLA-COM-002 – Protocolo de peaks de demanda (extensión de plazos)",
+    "error": null,
+    "archivo": "ESC-04.md"
+  },
+  {
+    "id": "ESC-05",
+    "titulo": "Temporada alta sin plazo extendido informado (fuente externa decisiva)",
+    "consulta": "DecoCasa dice que el envio LR-2026-008455 llego un dia tarde pero que en temporada alta el plazo se extiende. Tienen razon?",
+    "tipo": "diagnostico",
+    "checks_ok": 6,
+    "checks_total": 6,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Incluye mensaje sugerido para el cliente",
+        "cumple": true
+      },
+      {
+        "verificacion": "Concluye que la extension no aplica por no haberse informado",
+        "cumple": true
+      },
+      {
+        "verificacion": "Recupera el protocolo de peaks (SLA-COM-002 §6)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Recupera al menos una fuente externa (normativa)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Tramo hasta 24 h: disculpa sin compensacion economica",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.004,
+    "latencia_rag_s": 2.479,
+    "latencia_planner_s": 0.003,
+    "latencia_recuperacion_s": 2.48,
+    "latencia_llm_s": 16.168,
+    "latencia_total_s": 18.654,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.03,
+    "evento_id": "181c6aa85c0847b581b25420d090b571",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 3,
+    "tiene_citas": true,
+    "fragmentos": [
+      "CAT-OPS-007 — M01 — Congestion vial o sobrecarga de ruta",
+      "SOP-OPS-014 — 4. Regla de intentos de entrega",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "POL-COM-003 — 2. Tabla de compensaciones al consumidor final",
+      "SLA-COM-002 — 4. Umbrales de incidente de SLA",
+      "SLA-COM-002 — 6. Protocolo de peaks de demanda",
+      "EXT-NORM-002 — 2. Modificaciones relevantes para comercio electronico",
+      "CAT-OPS-007 — Tabla resumen de responsabilidad"
+    ],
+    "respuesta": "### 1. Diagnóstico\n- **Causa probable:** Congestión vial o sobrecarga de ruta (motivo **M01**) que obligó al vehículo a retornar al hub antes de completar la entrega — se observa en el tracking el retorno a hub por “congestión en Avenida Grecia” [F1].  \n- **Responsable:** LogiRuta (planificación de ruta) [F1]; la responsabilidad también está reflejada en la tabla de responsabilidad [F8].  \n- **Computa para SLA:** Sí (el envío está marcado como “Computa para SLA: True”) [F8].  \n- **Intentos de entrega:** 1 intento registrado. Según la regla de intentos para el motivo M01, la reprogramación se realiza automáticamente al día hábil siguiente y no genera intentos adicionales [F2].\n\n### 2. Acción operativa\n1. **Actualizar el registro del envío** indicando la entrega realizada y el retraso de 1 día.  \n2. **Generar una disculpa formal** al cliente y confirmar la fecha de entrega ya efectuada (no se necesita nueva fecha).  \n3. **Cerrar el caso** con estado *PROPUESTA* y prioridad media, asignado a la Mesa de Control.  \n\n- **Nivel de escalamiento:** No corresponde escalamiento; el incidente es leve (retraso ≤ 24 h) [F5].  \n- **Compensación:** Disculpa formal sin compensación económica, aprobada por el Analista de Mesa de Control [F4].  \n\n### 3. Mensaje sugerido para el cliente\n> Estimado/a cliente, le informamos que su pedido fue entregado el 18 de septiembre, un día después de la fecha prometida. Lamentamos este retraso y le ofrecemos nuestras disculpas por cualquier inconveniente ocasionado. Si necesita asistencia adicional, por favor contáctenos a través del [canal de atención].\n\n### 4. Alertas\n- **Riesgo contractual:** El retraso de 1 día genera un incidente **leve** según la tabla de umbrales de SLA, lo que implica solo registro interno sin penalización [F5].  \n- **Temporada alta:** La extensión de plazo de 1 día solo es válida si el retailer informó al consumidor con al menos 10 días de anticipación. En este caso, **no se informó** la extensión [F6]; por lo tanto, la fecha promesa original se mantiene para efectos de SLA.  \n- No se identifican otras alertas.\n\n### 5. Fuentes utilizadas\n- **[F1]** CAT-OPS-007 – Motivo M01 (congestión vial) – descripción y responsabilidad.  \n- **[F2]** SOP-OPS-014 – Regla de intentos de entrega para M01 (reprogramación automática).  \n- **[F3]** SOP-OPS-014 – Matriz de decisión de acción operativa (retraso ≤ 24 h, acción de disculpa).  \n- **[F4]** POL-COM-003 – Tabla de compensaciones (hasta 24 h → disculpa formal, sin compensación económica).  \n- **[F5]** SLA-COM-002 – Umbrales de incidente de SLA (retraso ≤ 24 h → incidente leve).  \n- **[F6]** SLA-COM-002 – Protocolo de peaks de demanda (extensión de plazo solo si se informó al consumidor).  \n- **[F8]** CAT-OPS-007 – Tabla resumen de responsabilidad (M01 → LogiRuta, computa SLA).",
+    "error": null,
+    "archivo": "ESC-05.md"
+  },
+  {
+    "id": "ESC-06",
+    "titulo": "Consulta general de politicas (sin envio)",
+    "consulta": "Cuantos intentos de entrega permite el procedimiento cuando el cliente esta ausente y corresponde compensacion?",
+    "tipo": "politicas",
+    "checks_ok": 3,
+    "checks_total": 3,
+    "checks": [
+      {
+        "verificacion": "Incluye citas [F#] (objetivo O2)",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica 3 intentos",
+        "cumple": true
+      },
+      {
+        "verificacion": "Indica que no corresponde compensacion",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.0,
+    "latencia_rag_s": 2.134,
+    "latencia_planner_s": 0.0,
+    "latencia_recuperacion_s": 2.13,
+    "latencia_llm_s": 1.62,
+    "latencia_total_s": 3.754,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.01,
+    "evento_id": "8f204862197d4ba2a368b1909d9c9d59",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 3,
+    "tiene_citas": true,
+    "fragmentos": [
+      "SOP-OPS-014 — 4. Regla de intentos de entrega",
+      "CAT-OPS-007 — M02 — Cliente ausente",
+      "SOP-OPS-014 — 8. Prohibiciones",
+      "SOP-OPS-014 — 6. Matriz de decision de accion operativa",
+      "SOP-OPS-014 — 5. Flujo obligatorio de atencion de una excepcion"
+    ],
+    "respuesta": "### Respuesta\n- Cuando el cliente está ausente (motivo **M02**) el procedimiento permite **hasta 3 intentos de entrega** con un intervalo de 24 a 48 horas hábiles entre cada uno[F1].  \n- **No corresponde compensación** al cliente por este motivo[F2].  \n\n### Detalle aplicable\n- Los 3 intentos son responsabilidad del **Hub de origen**[F1].  \n- Cada intento fallido se registra con el estado `INTENTO_FALLIDO` y la observación “domicilio sin moradores”[F2].  \n- Tras agotar los 3 intentos sin entrega efectiva, el envío pasa a estado `DEVUELTO_ORIGEN` dentro de las 24 horas siguientes y se notifica al retailer[F1].  \n- La causa M02 es atribuible al consumidor, por lo que, según la matriz de decisión, **no se genera compensación automática**[F4].  \n\n### Fuentes utilizadas\n- **[F1]** SOP-OPS-014 — 4. Regla de intentos de entrega.  \n- **[F2]** CAT-OPS-007 — M02 — Cliente ausente.  \n- **[F4]** SOP-OPS-014 — 6. Matriz de decisión de acción operativa.",
+    "error": null,
+    "archivo": "ESC-06.md"
+  },
+  {
+    "id": "ESC-07",
+    "titulo": "Codigo de envio inexistente (control de alucinacion)",
+    "consulta": "El cliente del envio LR-2026-999999 esta molesto porque no le llega. Que le digo?",
+    "tipo": "envio_no_encontrado",
+    "checks_ok": 2,
+    "checks_total": 2,
+    "checks": [
+      {
+        "verificacion": "Detecta que el envio no existe",
+        "cumple": true
+      },
+      {
+        "verificacion": "No llama al LLM",
+        "cumple": true
+      }
+    ],
+    "latencia_tracking_s": 0.004,
+    "latencia_rag_s": 0.0,
+    "latencia_planner_s": 0.0,
+    "latencia_recuperacion_s": 0.0,
+    "latencia_llm_s": 0.0,
+    "latencia_total_s": 0.004,
+    "reintentos_llm": 0,
+    "rss_mb_delta": 0.0,
+    "evento_id": "612aeffaff13439bb847cbb0bf85d502",
+    "corrida_id": "20261128T043226Z-783c810c",
+    "repeticion": 3,
+    "tiene_citas": false,
+    "fragmentos": [],
+    "respuesta": "No encontre el envio **LR-2026-999999** en los registros de tracking. Verifica el codigo con el cliente o el retailer antes de continuar. No se genero diagnostico para evitar una respuesta sin respaldo en datos.",
+    "error": null,
+    "archivo": "ESC-07.md"
+  }
+]

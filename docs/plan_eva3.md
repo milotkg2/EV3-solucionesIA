@@ -40,31 +40,31 @@ Medir alrededor de tracking, RAG, planner y LLM en `src/agent.py`. Persistir el 
 
 ### 4. Correr la batería con variabilidad
 
-Ejecutar ESC-01 a ESC-07 y repetir los casos necesarios para la consistencia. Guardar el resumen de precisión, errores y latencia. Anotar fecha, proveedor y modelo, porque esos datos condicionan la comparación. **Siguiente paso.**
+Ejecutar ESC-01 a ESC-07 y repetir los casos necesarios para la consistencia. Guardar el resumen de precisión, errores y latencia. Anotar fecha, proveedor y modelo, porque esos datos condicionan la comparación. **Hecho.** Corridas con observabilidad activa y `--repeticiones 3` para consistencia.
 
 ### 5. Leer los registros y nombrar los cuellos de botella
 
-Revisar dónde se va el tiempo, qué escenarios fallan las verificaciones y qué patrones se repiten. Candidatos ya visibles en el código, que hay que confirmar con datos: varias consultas RAG por caso, reintentos del LLM con espera, y la diferencia entre un caso con generación y ESC-07.
+Revisar dónde se va el tiempo, qué escenarios fallan las verificaciones y qué patrones se repiten. Candidatos ya visibles en el código, que hay que confirmar con datos: varias consultas RAG por caso, reintentos del LLM con espera, y la diferencia entre un caso con generación y ESC-07. **Hecho.** El LLM domina la latencia; RAG es el segundo costo fijo; ESC-07 valida el control sin modelo.
 
 ### 6. Construir el dashboard
 
-Agregar una vista Streamlit que lea el resumen y muestre las cinco métricas por escenario, con filtro por corrida. Capturar las vistas que entrarán al informe y a la presentación.
+Agregar una vista Streamlit que lea el resumen y muestre las cinco métricas por escenario, con filtro por corrida. Capturar las vistas que entrarán al informe y a la presentación. **Hecho.** Página `src/pages/1_Observabilidad.py` (accesible desde `streamlit run src/app.py`).
 
 ### 7. Redactar recomendaciones a partir de los números
 
-Cada recomendación cita la métrica que la sostiene. El foco pedido por la pauta es desempeño, sostenibilidad y escalabilidad: menos llamadas redundantes, mejor manejo de reintentos, y qué haría falta para pasar de una demo local a un uso más continuo.
+Cada recomendación cita la métrica que la sostiene. El foco pedido por la pauta es desempeño, sostenibilidad y escalabilidad: menos llamadas redundantes, mejor manejo de reintentos, y qué haría falta para pasar de una demo local a un uso más continuo. **Hecho.** Borrador técnico en `docs/recomendaciones_eva3.md` (conclusiones personales del informe: equipo, sin IA).
 
 ### 8. Cerrar seguridad y uso responsable
 
-Documentar, en el diseño y no solo al final, qué datos salen del equipo hacia el proveedor de LLM, qué queda en local, cómo se protege la clave y qué límite tiene la aprobación humana simulada. Relacionarlo con la normativa de consumidor que el agente ya recupera.
+Documentar, en el diseño y no solo al final, qué datos salen del equipo hacia el proveedor de LLM, qué queda en local, cómo se protege la clave y qué límite tiene la aprobación humana simulada. Relacionarlo con la normativa de consumidor que el agente ya recupera. **Hecho.** `docs/seguridad_uso_responsable.md`.
 
 ### 9. Informe, README y entrega
 
-Informe de hasta cinco páginas con capturas, gráficos, referencias APA y declaración de IA. Revisar que el README permita a otra persona instalar, configurar y ejecutar. Enviar informe y enlace por AVA y al correo del docente.
+Informe de hasta cinco páginas con capturas, gráficos, referencias APA y declaración de IA. Revisar que el README permita a otra persona instalar, configurar y ejecutar. Enviar informe y enlace por AVA y al correo del docente. **Word generado** en `evidencias/Informe_EV3_Observabilidad_LogiRuta.docx` (figuras incluidas). Falta completar §7–8 sin IA, recortar a ≤5 páginas si hace falta, exportar PDF y entregar.
 
 ### 10. Preparar la defensa
 
-Repartir los 10 minutos entre los dos integrantes: hallazgos de los logs, mejoras y escalabilidad, criterios éticos, y respuestas apoyadas en el dashboard. Ensayar las preguntas con escenarios ya ejecutados.
+Repartir los 10 minutos entre los dos integrantes: hallazgos de los logs, mejoras y escalabilidad, criterios éticos, y respuestas apoyadas en el dashboard. Ensayar las preguntas con escenarios ya ejecutados. **Siguiente paso** tras cerrar el informe.
 
 ## Qué queda fuera de este plan
 
@@ -74,4 +74,6 @@ Repartir los 10 minutos entre los dos integrantes: hallazgos de los logs, mejora
 
 ## Siguiente paso inmediato
 
-Preparar el entorno local (`.env`, índice vectorial) y ejecutar la primera corrida de ESC-01 a ESC-07 con observabilidad activa.
+1. Abrir `evidencias/Informe_EV3_Observabilidad_LogiRuta.docx` y completar §7–8 **sin IA**.  
+2. Ajustar a ≤5 páginas, exportar PDF y entregar (AVA + correo).  
+3. Preparar la defensa (paso 10).
